@@ -38,3 +38,9 @@ jobs:
       - if: steps.ver.outputs.novo == 'sim'
         id: pub
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+      - if: steps.ver.outputs.novo == 'sim'
+        name: Avisar os motores de pesquisa (IndexNow)
+        continue-on-error: true
+        run: |
+          sleep 20
+          curl -s --max-time 30 -o /dev/null -w "IndexNow %{http_code}\n" -H 'Content-Type: application/json; charset=utf-8' --data @indexnow.json https://api.indexnow.org/indexnow
