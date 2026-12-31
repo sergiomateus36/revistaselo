@@ -10,6 +10,7 @@ M='janeiro fevereiro março abril maio junho julho agosto setembro outubro novem
 C={'Política':'pol','Economia':'eco','Negócios':'neg','Empreendedorismo':'emp','Sociedade':'soc','Cultura':'cul','Opinião':'opi'}
 CSP="default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"
 e=html.escape
+AGORA=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')  # uma notícia com 'publicado' no futuro só sai a essa hora (UTC)
 K=json.load(open('comentarios.json',encoding='utf-8'))
 if not re.fullmatch(r'https://[a-z0-9]+\.supabase\.co',K.get('url','')) or not K.get('chave'): K=None
 def ler(p):
@@ -18,7 +19,7 @@ def ler(p):
     if not ok: print(f'::warning::Notícia ignorada, dados incompletos: {p}'); return None
     n['foco']=n.get('foco') if n.get('foco') in ('pl','pc','pr') else 'pc'; n['curto']=n.get('curto') or n['tema']; n['alt']=n.get('alt') or ''; n['numeros']=n.get('numeros') or []
     return n
-T=[n for n in map(ler,sorted(glob.glob('conteudo/*.json'))) if n and n.get('estado')=='publicada']
+T=[n for n in map(ler,sorted(glob.glob('conteudo/*.json'))) if n and n.get('estado')=='publicada' and n.get('publicado','')<=AGORA]
 T.sort(key=lambda n:(n['publicado'],n['slug']),reverse=True)
 assert T, 'Sem notícias publicadas'
 N=T[:300]; CAPA=T[:6]; GRELHA=T[:30]
@@ -91,6 +92,6 @@ w('robots.txt',f'User-agent: *\nAllow: /\n\nSitemap: {U}sitemap.xml\n')
 w('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+f'<url><loc>{U}</loc></url>\n'+''.join(f"<url><loc>{U}noticias/{n['slug']}.html</loc><lastmod>{n['data']}</lastmod></url>\n" for n in T)+'</urlset>\n')
 w('feed.xml',f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Revista Selo</title><link>{U}</link><description>Notícias de Angola e do mundo</description><language>pt</language>'+''.join(f"<item><title>{e(n['titulo'])}</title><link>{U}noticias/{n['slug']}.html</link><guid>{U}noticias/{n['slug']}.html</guid><description>{e(n['resumo'])}</description><pubDate>{format_datetime(datetime.fromisoformat(n['data']).replace(tzinfo=timezone.utc))}</pubDate></item>" for n in T[:40])+'</channel></rss>\n')
 w('arquivo.html',pag('','Todas as notícias | Revista Selo','Arquivo de notícias da Revista Selo.',U+'arquivo.html',T[0]['foto'],'<section class="todas"><header><h1>Todas as notícias</h1></header><ul class="lista">'+''.join(f'<li><a href="noticias/{n["slug"]}.html"><span class="tema {C[n["tema"]]}">{n["tema"]}</span>{e(n["titulo"])}</a>{hora(n)}</li>' for n in T)+'</ul></section>',{'@context':'https://schema.org',**org},'website'))
-w('versao.txt',os.environ.get('GITHUB_SHA','local'))
+w('versao.txt',f"{os.environ.get('GITHUB_SHA','local')} {len(T)}\n")
 w('CNAME','revistaselo.com\n')
 print(len(T),'notícias publicadas')
