@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com/*COM*/; base-uri 'none'; form-action 'none'">
 <title>Redação | Revista Selo</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="painel.css"><script src="painel.js" defer></script>
 </head>
@@ -37,7 +37,7 @@
 </section>
 
 <section id="v-lista" hidden>
-<div class="cab"><h1>Notícias</h1><button id="criar-nova" class="pri" type="button">Nova notícia</button></div>
+<div class="cab"><h1>Notícias</h1><span class="esp"></span><button id="ir-com" type="button" hidden>Comentários</button><button id="criar-nova" class="pri" type="button">Nova notícia</button></div>
 <label class="proc">Procurar<input id="proc" type="search"></label>
 <ul id="lista"></ul><p id="vazio" hidden>Nenhuma notícia com essas palavras.</p>
 </section>
@@ -62,6 +62,19 @@
 <div class="acoes"><button class="pri" id="publicar" value="publicada">Publicar</button><button id="rascunho" value="rascunho">Guardar rascunho</button><span class="esp"></span><button id="apagar" type="button" class="per" hidden>Apagar</button></div>
 <div id="conf-apagar" class="caixa" hidden><p>Apagar esta notícia do site? O link deixa de funcionar.</p><button id="apagar-sim" type="button" class="per">Apagar notícia</button> <button id="apagar-nao" type="button">Manter</button></div>
 </div></form>
+</section>
+
+<section id="v-com" hidden>
+<button id="com-voltar" class="lig" type="button">Voltar às notícias</button>
+<h1>Comentários</h1>
+<form id="f-com" class="estreito" hidden><p>Entre com o utilizador de moderação que criou no Supabase.</p>
+<label>E-mail<input id="com-mail" type="email" autocomplete="username" required></label>
+<label>Palavra-passe<input id="com-passe" type="password" autocomplete="current-password" required></label>
+<button class="pri">Entrar</button></form>
+<div id="com-painel" hidden>
+<div class="acoes" role="group" aria-label="Filtrar comentários"><button type="button" data-cf="todos" aria-pressed="true">Todos</button><button type="button" data-cf="denunciados" aria-pressed="false">Denunciados</button><button type="button" data-cf="ocultos" aria-pressed="false">Ocultos</button></div>
+<ul id="com-lista"></ul><p id="com-vazio" hidden>Não há comentários aqui.</p><button id="com-mais" type="button" hidden>Ver mais</button>
+</div>
 </section>
 </main>
 </body>

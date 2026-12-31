@@ -20,3 +20,5 @@ ul{list-style:none;margin:0;padding:0}li>button{display:grid;grid-template-colum
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:16px}summary{font-weight:700;cursor:pointer;padding:10px 0;margin-bottom:12px}
 .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.caixa{border:1px solid #a3211b;border-radius:4px;padding:14px 16px;margin-top:16px}.caixa p{margin-top:0}
 @media(max-width:760px){#f-not{grid-template-columns:1fr;gap:22px}.foto{position:static}h1{font-size:32px}}
+
+[aria-pressed=true]{background:var(--d);color:#fff}.com{border-bottom:1px solid #b9cdc6;padding:20px 0}.com p{margin:0 0 8px}.com p b{margin-right:12px;font-size:18px}.com p span{color:var(--m);font-size:15px}.com .txt{white-space:pre-line;overflow-wrap:anywhere}.com .ras{color:#8A5A00;font-weight:700}.com form{margin-top:16px}#com-mais{margin-top:20px}.cab{flex-wrap:wrap}

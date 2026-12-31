@@ -4,7 +4,7 @@
   const REPO = 'sergiomateus36/revistaselo', API = `https://api.github.com/repos/${REPO}/`, GUARDA = 'selo-redacao';
   const TEMAS = ['Política', 'Economia', 'Negócios', 'Empreendedorismo', 'Sociedade', 'Cultura', 'Opinião'];
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  let chave = '', noticias = [], atual = null, novaFoto = null, relogio, urlFoto = '';
+  let chave = '', noticias = [], atual = null, novaFoto = null, relogio, urlFoto = '', sessao = '';
 
   const url = new URL('https://github.com/settings/personal-access-tokens/new');
   Object.entries({ name: 'Painel Revista Selo', description: 'Publicar notícias em revistaselo.com', target_name: 'sergiomateus36', expires_in: '90', contents: 'write' }).forEach(([k, v]) => url.searchParams.set(k, v));
@@ -12,7 +12,7 @@
   $('#tema').append(...TEMAS.map(t => new Option(t, t)));
 
   const avisa = (t, erro) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('erro', !!erro); a.hidden = !t; };
-  const mostra = v => { ['ligar', 'entrar', 'lista', 'editar'].forEach(x => $('#v-' + x).hidden = x !== v); $('#sair').hidden = !chave; scrollTo(0, 0); };
+  const mostra = v => { ['ligar', 'entrar', 'lista', 'editar', 'com'].forEach(x => $('#v-' + x).hidden = x !== v); $('#sair').hidden = !chave; scrollTo(0, 0); };
   const ler = () => { try { return JSON.parse(localStorage.getItem(GUARDA)); } catch { return null; } };
 
   // cifra: a chave só fica guardada depois de cifrada com a palavra-passe
@@ -30,7 +30,7 @@
   const erro = e => avisa(e instanceof TypeError ? 'Sem ligação à internet. Tente de novo.' : e.message, true);
   const ocupa = async (bts, fn) => { bts.forEach(b => b.disabled = true); try { await fn(); } catch (e) { erro(e); } finally { bts.forEach(b => b.disabled = false); } };
 
-  const bloquear = () => { chave = ''; noticias = []; atual = novaFoto = null; clearTimeout(relogio); $('#lista').textContent = ''; $('#f-not').reset(); $('#passe').value = ''; avisa(''); mostra(ler() ? 'entrar' : 'ligar'); };
+  const bloquear = () => { chave = ''; sessao = ''; noticias = []; atual = novaFoto = null; clearTimeout(relogio); $('#lista').textContent = ''; $('#f-not').reset(); $('#passe').value = ''; avisa(''); mostra(ler() ? 'entrar' : 'ligar'); };
   const adia = () => { if (!chave) return; clearTimeout(relogio); relogio = setTimeout(bloquear, 60 * 60e3); };
   ['pointerdown', 'keydown'].forEach(x => addEventListener(x, adia));
   $('#sair').onclick = bloquear;
@@ -152,5 +152,42 @@
     const sha = await gravar('Apagar: ' + n.slug, [{ path: `conteudo/${n.slug}.json`, apagar: true }]);
     await listar(); avisa('Notícia apagada. O site está a atualizar…'); esperar(sha, 'A notícia já não está no site.');
   });
+  // comentários: a sessão de moderação só existe enquanto a página está aberta
+  let cfg = null, filtro = 'todos', saltoCom = 0;
+  fetch('../comentarios.json', { cache: 'no-store' }).then(r => r.json()).then(c => { if (c.url && c.chave) { cfg = c; $('#ir-com').hidden = false; } }).catch(() => {});
+  const sb = async (cam, corpo) => {
+    const r = await fetch(cfg.url + cam, { method: 'POST', headers: { apikey: cfg.chave, 'Content-Type': 'application/json', ...(sessao ? { Authorization: 'Bearer ' + sessao } : {}) }, body: JSON.stringify(corpo) });
+    if (r.ok) return r.status === 204 ? null : r.json(); const e = await r.json().catch(() => ({}));
+    if (cam.startsWith('/auth')) throw new Error('E-mail ou palavra-passe errados.');
+    if (r.status === 401) { sessao = ''; abrirCom(); throw new Error('A sessão terminou. Entre de novo.'); }
+    throw new Error(e.code === '42501' ? 'Este utilizador não tem permissão para moderar.' : e.message || 'Os comentários não responderam. Tente de novo.');
+  };
+  const abrirCom = () => { $('#f-com').hidden = !!sessao; $('#com-painel').hidden = !sessao; mostra('com'); };
+  const verCom = async novo => {
+    if (novo) { saltoCom = 0; $('#com-lista').textContent = ''; }
+    const l = await sb('/rest/v1/rpc/mod_listar', { p_filtro: filtro, p_salto: saltoCom }); saltoCom += 30;
+    $('#com-lista').append(...l.map(linha)); $('#com-mais').hidden = l.length < 30; $('#com-vazio').hidden = $('#com-lista').children.length > 0;
+  };
+  const linha = c => {
+    const li = el('li', { className: 'com' }), n = noticias.find(x => x.slug === c.slug), faz = (t, fn, cl) => { const b = el('button', { type: 'button', textContent: t, className: cl || '' }); b.onclick = () => ocupa([b], fn); return b; };
+    const estado = (e, msg) => async () => { await sb('/rest/v1/rpc/mod_estado', { p_id: c.id, p_estado: e }); avisa(msg); if (e === 'apagar') li.remove(); else { c.estado = e; li.replaceWith(linha(c)); } };
+    const resp = el('form', { hidden: true }, el('label', {}, 'Resposta da redação', el('textarea', { rows: 3, maxLength: 1000, required: true })), el('button', { className: 'pri', textContent: 'Publicar resposta' }));
+    resp.onsubmit = ev => { ev.preventDefault(); ocupa([resp.querySelector('button')], async () => { await sb('/rest/v1/rpc/mod_responder', { p_id: c.id, p_texto: resp.querySelector('textarea').value }); resp.reset(); resp.hidden = true; avisa('Resposta publicada como Revista Selo.'); }); };
+    const ap = faz('Apagar', async () => { ap.replaceWith(faz('Confirmar: apagar de vez', estado('apagar', 'Comentário apagado, com as respostas que tinha.'), 'per')); }, 'per');
+    li.append(el('p', {}, el('b', { textContent: c.nome }), el('span', { textContent: `${new Date(c.criado).toLocaleString('pt')}, em ${n ? n.titulo : c.slug}` })), el('p', { className: 'txt', textContent: c.texto }),
+      c.estado === 'oculto' || c.denuncias ? el('p', { className: 'ras', textContent: [c.estado === 'oculto' ? 'Escondido do site' : '', c.denuncias ? `Denúncias: ${c.denuncias}` : ''].filter(Boolean).join('. ') }) : '',
+      el('div', { className: 'acoes' }, c.oficial ? '' : faz('Responder', async () => { resp.hidden = !resp.hidden; if (!resp.hidden) resp.querySelector('textarea').focus(); }), c.estado === 'oculto' ? faz('Voltar a mostrar', estado('aprovado', 'O comentário voltou ao site.')) : faz('Esconder', estado('oculto', 'O comentário já não aparece no site.')), c.denuncias && c.estado === 'visivel' ? faz('Manter e fechar denúncias', estado('aprovado', 'Comentário mantido.')) : '', ap), resp);
+    return li;
+  };
+  $('#ir-com').onclick = () => { avisa(''); abrirCom(); if (sessao) ocupa([$('#ir-com')], () => verCom(true)); };
+  $('#com-voltar').onclick = () => { avisa(''); mostra('lista'); };
+  $('#com-mais').onclick = () => ocupa([$('#com-mais')], () => verCom());
+  $$('[data-cf]').forEach(b => b.onclick = () => { filtro = b.dataset.cf; $$('[data-cf]').forEach(x => x.setAttribute('aria-pressed', x === b)); ocupa($$('[data-cf]'), () => verCom(true)); });
+  $('#f-com').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-com button'), async () => {
+    avisa(''); const r = await sb('/auth/v1/token?grant_type=password', { email: $('#com-mail').value.trim(), password: $('#com-passe').value }); $('#com-passe').value = ''; sessao = r.access_token; abrirCom();
+    try { await verCom(true); } catch (e) { sessao = ''; abrirCom(); throw e; }
+  }); };
+  $('#sair').addEventListener('click', () => { sessao = ''; $('#com-lista').textContent = ''; });
+
   bloquear();
 })();
