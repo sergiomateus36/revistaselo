@@ -1,0 +1,50 @@
+{
+ "slug": "fatura-eletronica-obrigatoria-angola",
+ "foto": "fatura-eletronica-obrigatoria-angola",
+ "data": "2027-01-01",
+ "estado": "publicada",
+ "tema": "Negócios",
+ "titulo": "Fatura eletrónica é obrigatória a partir de 1 de janeiro",
+ "alt": "Terminal de pagamento sobre uma mesa",
+ "resumo": "A fatura eletrónica passa a ser obrigatória em Angola para as empresas dos regimes geral e simplificado do IVA. Saiba quem tem de aderir, como e as coimas.",
+ "corpo": [
+  "A fatura eletrónica passa a ser obrigatória em Angola, a partir desta sexta-feira, 1 de janeiro de 2027, para todas as empresas e comerciantes dos regimes geral e simplificado do IVA. Cada fatura tem de ser comunicada à Administração Geral Tributária (AGT) em tempo real.",
+  "Até agora, a regra valia só para os grandes contribuintes e para quem fornece o Estado, obrigados desde janeiro de 2026. O alargamento leva a mudança a lojas, restaurantes, oficinas e prestadores de serviços de todo o país.",
+  "## O que é uma fatura eletrónica",
+  "Não é uma fotografia nem um PDF enviado por e-mail. É uma fatura feita num programa certificado pela AGT, que envia os dados ao fisco no momento da venda. A AGT valida o documento, e tanto quem vende como quem compra podem consultar a sua situação.",
+  "A obrigação de passar fatura existe seja qual for o valor da venda.",
+  "## Quem está obrigado e quem não está",
+  "Estão obrigados os contribuintes dos regimes geral e simplificado do IVA. A regra cobre as vendas a outras empresas, ao Estado e ao consumidor final.",
+  "Quem está no regime de exclusão, onde ficam muitos microempresários e profissionais liberais, não é obrigado a usar a fatura eletrónica, mas pode pedir para aderir. Continua, porém, a ter de passar fatura, por exemplo em blocos feitos por gráficas certificadas. A AGT avisa que nem todos os blocos vendidos no mercado informal são válidos.",
+  "## Como aderir",
+  "A adesão faz-se pela Internet, no Portal do Contribuinte, com computador ou telemóvel. Há dois caminhos: usar a solução gratuita da AGT ou um dos mais de 500 programas certificados, cuja lista está no site da instituição.",
+  "Quem tem mais de uma loja ou filial deve registar cada estabelecimento. É também preciso comunicar à AGT as séries de faturação, isto é, a numeração usada nas faturas.",
+  "## O que acontece a quem não cumpre",
+  "As faturas feitas em programas não certificados, ou com séries não comunicadas, contam como não emitidas. As empresas de software Cegid e Leofran, que resumem o regime jurídico das faturas, indicam uma coima de 7% do valor de cada fatura em falta, que sobe para 15% quando a falha se repete mais de cinco vezes. Faltar o preço, o número de contribuinte ou o nome de quem vende pode custar 5%.",
+  "Quem não aderir por iniciativa própria pode ser inscrito pela própria AGT. Não encontrámos, até 31 de dezembro, o anúncio de um período de tolerância para esta fase.",
+  "## E se faltar a Internet",
+  "O sistema permite emitir a fatura sem ligação e enviá-la à AGT mais tarde, segundo o presidente da instituição. É uma resposta a uma das maiores preocupações dos comerciantes, sobretudo fora das grandes cidades.",
+  "## Quantos já aderiram",
+  "No início de dezembro, mais de 93 mil contribuintes emitiam faturas eletrónicas. Até ao fim de novembro, tinham sido comunicadas à AGT cerca de 184 milhões. Nos últimos dias do ano, segundo a AGT, aderiram entre 10 mil e 14 mil contribuintes por dia.",
+  "## O que fazer hoje",
+  "Se tem um negócio, confirme no Portal do Contribuinte em que regime do IVA está, escolha a solução de faturação e faça uma fatura de teste com o seu contabilista. Se é cliente, peça sempre fatura: é ela que serve de prova numa troca ou reclamação."
+ ],
+ "fonte": "Mercado, Hold On Angola (AGT, Luzia Januário), PLMJ, Forbes África Lusófona, Ver Angola, Cegid, Leofran. DP 71/25",
+ "curto": "Faturas",
+ "foco": "pc",
+ "numeros": [
+  [
+   "93 mil",
+   "contribuintes já emitiam faturas eletrónicas no início de dezembro"
+  ],
+  [
+   "7%",
+   "do valor da fatura: coima por não a emitir"
+  ],
+  [
+   "500+",
+   "programas certificados pela AGT"
+  ]
+ ],
+ "publicado": "2027-01-01T05:59:00Z"
+}
