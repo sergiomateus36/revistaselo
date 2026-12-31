@@ -14,3 +14,10 @@ Site de [revistaselo.com](https://revistaselo.com). HTML, CSS e JavaScript, sem 
 O repositório é público: nunca guardar aqui palavras-passe, chaves ou dados pessoais. As páginas têm uma política de segurança (CSP) que só aceita ficheiros do próprio site.
 
 Textos e marca © Revista Selo.
+
+## Pesquisa no Google e no Bing
+
+- `titulo_pesquisa` (opcional, até cerca de 60 letras) é o título que aparece no Google. Sem ele, usa-se o `titulo`.
+- `atualizado` (opcional, data em UTC) indica que a notícia foi revista.
+- `build.py` cria as páginas de tema, `sitemap.xml`, `sitemap-noticias.xml` (últimas 48 horas) e os dados estruturados.
+- Depois de cada publicação, o Bing e outros motores são avisados pelo IndexNow. A chave é pública por desenho.

@@ -77,3 +77,5 @@ img{display:block;width:100%;height:100%;object-fit:cover}.pl{object-position:22
 @media(max-width:560px){.c-respostas{padding-left:14px!important}.c-mais{margin-left:17px}}
 
 .corpo h2{font-size:clamp(25px,2.3vw,32px);margin:1.5em 0 .5em;max-width:24ch;text-wrap:balance}
+/* temas e artigo */
+.art header .tema a{text-decoration:none}.art header .tema a:hover{text-decoration:underline}.tematica header{display:block}.tematica h1{font-size:clamp(44px,6vw,88px)}.tematica header p{font-size:20px;max-width:56ch;margin:14px 0 0}.peca h2{font-size:clamp(26px,2.2vw,32px)}.tematica .antes{font-size:clamp(28px,3vw,42px);margin:64px 0 16px}.todas header .arquivo{margin:0}@media(min-width:1001px){.rodape{grid-template-columns:2fr 1fr 1fr 1fr}}
