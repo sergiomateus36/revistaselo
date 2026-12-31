@@ -5,11 +5,26 @@
  "data": "2026-12-30",
  "foto": "sociedade",
  "alt": "Corredor de uma prisão antiga com celas",
- "resumo": "São de 20 províncias. O indulto presidencial foi decretado por ocasião do Natal e do Ano Novo.",
+ "resumo": "O indulto do Natal e do Ano Novo abrange 20 províncias. Saiba o que diz o decreto, onde há mais casos e em que difere de uma amnistia.",
  "corpo": [
-  "Começaram a sair da prisão 300 reclusos de 20 províncias, abrangidos pelo indulto presidencial do Natal e do Ano Novo."
+  "Os 300 reclusos indultados pelo Presidente da República começaram a sair das prisões angolanas a 30 de dezembro. A medida foi tomada por ocasião do Natal e do Ano Novo e chega a 20 das 21 províncias. Só o Moxico-Leste ficou de fora.",
+  "O decreto de João Lourenço foi divulgado a 23 de dezembro. A libertação começou uma semana depois e, segundo as autoridades citadas pela RTP África, faz-se por fases.",
+  "## Os motivos do decreto",
+  "O texto apresenta dois critérios. O primeiro é o bom comportamento durante o cumprimento da pena. O segundo é a ausência de perigosidade social, isto é, a avaliação de que a saída destas pessoas não representa um risco para a comunidade.",
+  "O objetivo declarado é dar aos condenados uma oportunidade de voltar à família e à sociedade.",
+  "## Onde há mais casos",
+  "A distribuição é desigual. O Cuanza Sul tem 44 pessoas abrangidas, seguido de Benguela, com 33, e de Luanda, com 26. O Huambo tem 19, a Huíla 18 e o Cubango 17.",
+  "No outro extremo estão o Cuando e a Lunda Norte, com uma pessoa cada.",
+  "## Indulto não é amnistia",
+  "As duas palavras confundem-se, mas não são a mesma coisa. O indulto é uma decisão do Presidente da República e beneficia pessoas concretas, já condenadas, perdoando a pena ou parte dela. Não apaga o crime nem diz que a condenação estava errada.",
+  "A amnistia é aprovada pela Assembleia Nacional, por lei, e aplica-se a tipos de crimes, e não a uma lista de nomes.",
+  "## O que se discute",
+  "Medidas como esta costumam dividir opiniões. Quem as defende sublinha a reinserção e o alívio das cadeias. Quem tem dúvidas pergunta pelas vítimas e pelo acompanhamento de quem sai.",
+  "Os dados divulgados não indicam os crimes em causa nem quanto tempo de pena faltava a cada pessoa. Também não explicam que apoio terão os libertados para arranjar trabalho ou casa.",
+  "## Depois do portão",
+  "É aí que se mede o resultado. Sair da prisão é o primeiro passo; ficar fora depende da família, do emprego e da forma como a comunidade recebe quem volta. O decreto abre a porta. O resto do caminho faz-se em 2027."
  ],
- "fonte": "Jornal de Angola e RTP África",
+ "fonte": "Jornal de Angola, RTP África, Ver Angola, RNA, O País",
  "curto": "Indulto",
  "foco": "pc",
  "numeros": [
@@ -20,6 +35,10 @@
   [
    "20",
    "províncias"
+  ],
+  [
+   "44",
+   "no Cuanza Sul, o número mais alto entre as províncias divulgadas"
   ]
  ],
  "estado": "publicada",

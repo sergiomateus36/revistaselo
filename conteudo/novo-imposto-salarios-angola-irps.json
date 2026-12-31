@@ -5,13 +5,30 @@
  "data": "2026-12-31",
  "foto": "luanda",
  "alt": "Vista de edifícios no centro de Luanda",
- "resumo": "O IRPS substitui o IRT em Angola. Quem ganha até 150 mil kwanzas por mês continua isento.",
+ "resumo": "O IRPS substitui o IRT em Angola. Quem ganha até 150 mil kwanzas por mês continua isento. Veja o que muda e quem tem de declarar.",
  "corpo": [
-  "Angola tem um novo imposto sobre os rendimentos a partir de 1 de janeiro de 2027. Chama-se IRPS e substitui o IRT, que era descontado nos salários.",
-  "Quem ganha até 150 mil kwanzas por mês continua isento. Os escalões passam a ser seis e a taxa máxima chega a 30%, para rendimentos acima de 240 milhões de kwanzas por ano.",
-  "O novo código também permite deduzir despesas de educação, saúde e renda de casa."
+  "Angola estreia um novo imposto sobre os rendimentos a 1 de janeiro de 2027. Chama-se IRPS, Imposto sobre o Rendimento das Pessoas Singulares, e toma o lugar do IRT, o desconto que os trabalhadores conhecem do recibo de salário.",
+  "O novo código foi aprovado pela Assembleia Nacional a 25 de junho de 2026. Na votação na generalidade, teve 101 votos a favor, 66 contra e uma abstenção. É uma das maiores mudanças fiscais dos últimos anos no país e aplica-se ao que cada pessoa ganhar a partir do primeiro dia do ano.",
+  "## Um imposto em vez de vários",
+  "Até agora, uma pessoa podia pagar impostos diferentes conforme a origem do dinheiro: o IRT sobre o trabalho, o Imposto sobre a Aplicação de Capitais sobre juros e dividendos e o Imposto Predial sobre as rendas de casas. O IRPS junta estes rendimentos no mesmo código, separados por categorias.",
+  "O Imposto Predial não desaparece. Continua a existir para quem tem ou transmite imóveis; o que passa para o IRPS é a parte das rendas recebidas.",
+  "## O que acontece ao salário",
+  "Quem recebe até 150 mil kwanzas por mês continua isento e não tem de apresentar declaração. Este limite não é novo: já se aplicava em 2026.",
+  "Acima desse valor, o imposto passa a ter seis escalões, cerca de metade dos que existiam no IRT. Os intervalos são mais largos, para que um pequeno aumento não faça o trabalhador saltar logo de escalão. A taxa máxima é de 30% e atinge rendimentos superiores a 240 milhões de kwanzas por ano.",
+  "O valor exato do desconto depende do salário e dos subsídios de cada um. A forma mais segura de o saber é pedir a simulação à empresa ou consultar a Administração Geral Tributária (AGT).",
+  "## Despesas que passam a contar",
+  "O código permite, pela primeira vez, descontar despesas de educação, saúde e renda de casa. Também abre a porta ao reembolso: quem tiver pago a mais ao longo do ano pode receber a diferença.",
+  "Por isso, guardar faturas e recibos com o número de contribuinte passa a ter utilidade para as famílias, e não só para as empresas.",
+  "## Quem tem de declarar",
+  "A declaração anual passa a ser a regra. Fica de fora quem só tem um salário, pago por uma única entidade patronal em Angola.",
+  "A mudança é gradual. Em 2027, os rendimentos continuam a ser tributados por categoria, como até aqui. A primeira declaração anual entrega-se em 2028, até 15 de março. A partir daí, o desconto mensal no salário funciona como um adiantamento do imposto final.",
+  "## E os angolanos no estrangeiro",
+  "Os angolanos que vivem fora e não têm residência fiscal em Angola ficam isentos, segundo as informações divulgadas sobre o novo código. É considerado residente fiscal quem passa mais de 183 dias no país, seguidos ou não, num período de 12 meses.",
+  "Também estão isentos os trabalhadores com um grau de deficiência igual ou superior a 50%.",
+  "## O que fazer já em janeiro",
+  "Há três passos simples: confirmar no primeiro recibo de salário de 2027 se o desconto mudou, começar a guardar os comprovativos de saúde, educação e renda, e verificar se tem outros rendimentos, como uma casa arrendada, que obriguem a declarar. Em caso de dúvida, a resposta oficial é a da AGT."
  ],
- "fonte": "Ministério das Finanças e revista Mercado",
+ "fonte": "Mercado, MINFIN, PLMJ, Hold On Angola, 4 de Fevereiro/ANGOP. Taxas intermédias não publicadas: as fontes não coincidem.",
  "curto": "Imposto",
  "foco": "pc",
  "numeros": [
@@ -24,8 +41,8 @@
    "escalões no novo imposto"
   ],
   [
-   "30%",
-   "taxa máxima, acima de 240 milhões de kwanzas por ano"
+   "2028",
+   "ano da primeira declaração anual, até 15 de março"
   ]
  ],
  "estado": "publicada",

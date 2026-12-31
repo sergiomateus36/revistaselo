@@ -5,13 +5,29 @@
  "data": "2026-12-31",
  "foto": "portugal",
  "alt": "Avião da TAP Air Portugal em voo",
- "resumo": "A partir de 1 de janeiro há provas sobre Portugal, recolha de biometria e prova de rendimentos. Angolanos precisam de 7 anos de residência.",
+ "resumo": "A partir de 1 de janeiro de 2027 há provas sobre Portugal, recolha de biometria e prova de rendimentos. Os angolanos precisam de 7 anos de residência.",
  "corpo": [
-  "Quem pedir a nacionalidade portuguesa por tempo de residência a partir de 1 de janeiro de 2027 encontra regras mais exigentes.",
-  "Passa a haver provas de conhecimento sobre Portugal, recolha de dados biométricos e prova de meios de subsistência. Para angolanos e outros cidadãos da CPLP, o prazo é de 7 anos de residência legal, em vigor desde maio de 2026. Antes eram 5.",
-  "Os pedidos que já estavam pendentes a 19 de maio de 2026 seguem, em regra, a lei anterior."
+  "Pedir a nacionalidade portuguesa por tempo de residência fica mais exigente a partir de 1 de janeiro de 2027. Entram em vigor as regras do Decreto-Lei 234/2026, publicado a 18 de dezembro, que explica como se prova, na prática, aquilo que a nova Lei da Nacionalidade já pedia desde maio.",
+  "A mudança interessa diretamente aos milhares de angolanos que vivem em Portugal e contam os anos para entregar o processo.",
+  "## Sete anos em vez de cinco",
+  "O prazo de residência legal para cidadãos de países de língua portuguesa é de 7 anos. Antes eram 5. O mesmo prazo vale para cidadãos da União Europeia. Para os restantes estrangeiros são 10 anos.",
+  "Este prazo não começa agora: está em vigor desde maio de 2026, com a nova lei. O que muda em janeiro é a forma de instruir o pedido.",
+  "## As provas de conhecimento",
+  "Quem pede a nacionalidade por residência passa a ter de mostrar que conhece Portugal. São dois blocos: um sobre cultura, história e símbolos nacionais, outro sobre direitos, deveres e a organização do Estado.",
+  "Os angolanos e outros falantes de português mantêm uma vantagem, mas mais pequena. A lei presume que dominam a língua. Já não ficam dispensados das restantes provas.",
+  "Estão previstas adaptações para pessoas com problemas graves de saúde ou deficiência comprovada, e para quem tem 60 anos ou mais e não sabe ler nem escrever.",
+  "## Rendimentos, biometria e declaração",
+  "O candidato tem de provar que teve meios próprios, estáveis e suficientes nos 12 meses anteriores ao pedido, para si e, quando se aplique, para a família.",
+  "Há ainda recolha presencial de dados biométricos e uma declaração solene, assinada e lida em voz alta, de adesão aos princípios do Estado de direito.",
+  "## Filhos e netos têm regras próprias",
+  "Para filhos de portugueses, o decreto não cria provas novas: muda o procedimento e a documentação. Para netos, há provas de conhecimento, declaração solene e biometria, mas não se exige prova de rendimentos.",
+  "## E quem já entregou o pedido",
+  "Os processos que estavam pendentes a 19 de maio de 2026 seguem, em regra, a lei anterior, com algumas exceções previstas no decreto. Quem pediu antes dessa data não deve assumir que as novas exigências se aplicam ao seu caso.",
+  "## O que ainda falta saber",
+  "As portarias que definem o formato das provas e as taxas ainda não eram conhecidas no final de dezembro. O programa oficial do exame também não. Se um requisito não puder ser verificado por falta dessas regras, o pedido fica em espera até haver condições para o avaliar.",
+  "Para quem está perto de completar os 7 anos, o mais prudente é manter a autorização de residência em dia, juntar comprovativos de rendimentos dos últimos 12 meses e confirmar o seu caso no Instituto dos Registos e do Notariado antes de entregar o processo. Esta matéria é informação geral e não substitui aconselhamento jurídico."
  ],
- "fonte": "Decreto-Lei 234/2026 e Lei Orgânica 1/2026",
+ "fonte": "Decreto-Lei 234/2026, Lei Orgânica 1/2026, Saber Portugal, Cidadania e Visto, Cidadania4U, Notícias em Português",
  "curto": "Nacionalidade",
  "foco": "pl",
  "numeros": [
@@ -20,8 +36,12 @@
    "de residência legal para angolanos e outros cidadãos da CPLP"
   ],
   [
-   "5 anos",
-   "era o prazo anterior"
+   "12 meses",
+   "de meios de subsistência estáveis, antes do pedido"
+  ],
+  [
+   "2",
+   "provas de conhecimento: cultura e história, direitos e Estado"
   ]
  ],
  "estado": "publicada",

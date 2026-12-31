@@ -5,13 +5,28 @@
  "data": "2026-12-31",
  "foto": "soros-feitos-em-angola-poupar-300-milhoes",
  "alt": "Sistema de soro sobre fundo claro",
- "resumo": "A AIPEX calcula que o país poupe 300 milhões de dólares por ano. As fábricas devem arrancar em 2027.",
+ "resumo": "A AIPEX calcula que o país poupe 300 milhões de dólares por ano. Quem vai produzir, quando e o que ainda está por provar.",
  "corpo": [
-  "Angola pode poupar 300 milhões de dólares por ano com soros feitos no país, segundo a AIPEX, a agência de investimento privado e exportações.",
-  "Hoje, o país gasta cerca de 400 milhões de dólares por ano a importar medicamentos.",
-  "As novas fábricas devem arrancar em 2027."
+  "Um dos produtos mais simples de um hospital pode poupar muito dinheiro a Angola. A agência de investimento AIPEX calcula que o país deixe de gastar cerca de 300 milhões de dólares por ano quando tiver a funcionar, pelo menos, três fábricas de soro.",
+  "A estimativa foi apresentada em Luanda pelo presidente da agência, Arlindo das Chagas Rangel, na mesma semana em que o Governo visitou as fábricas da Zona Económica Especial Luanda-Bengo.",
+  "## Porque o soro conta tanto",
+  "O soro é usado todos os dias em urgências, cirurgias, partos e no tratamento de doentes desidratados. É barato por unidade, mas pesado e volumoso, e isso encarece o transporte para quem o compra no estrangeiro.",
+  "Quando falta, param coisas básicas. Por isso é uma das três prioridades do Ministério da Saúde para a produção nacional, com os antibióticos e os analgésicos.",
+  "## Quem vai produzir",
+  "A SIFA prevê fazer 22 milhões de garrafas por ano e diz ter as instalações prontas. A Afriphar conta com 12 milhões de embalagens de soro intravenoso. A YanFun Global Angola vai produzir soros e seringas.",
+  "As três ficam na zona industrial de Icolo e Bengo e estão a testar ou a instalar equipamento.",
+  "## A conta dos 300 milhões",
+  "Angola gasta cerca de 400 milhões de dólares por ano com medicamentos importados. Uma poupança de 300 milhões seria, portanto, três quartos desse valor.",
+  "É uma estimativa da AIPEX e a agência não divulgou, nas informações consultadas, o cálculo que a sustenta. Convém tratá-la como uma meta, não como um resultado garantido. Fazer soro no país também tem custos em divisas, porque parte dos equipamentos e das matérias-primas pode continuar a vir de fora.",
+  "## Quando começa",
+  "As datas anunciadas não coincidem. O Governo fala no primeiro semestre de 2027 para as fábricas de soros e medicamentos. A AIPEX aponta o segundo semestre para as unidades de soro. O que é seguro dizer é que o arranque está previsto para 2027.",
+  "Antes disso, falta a validação. As empresas têm pré-licenças e esperam o reconhecimento da Organização Mundial da Saúde.",
+  "## Vender aos vizinhos",
+  "Se a capacidade prevista se confirmar, pode ultrapassar o que o país consome. O ministro de Estado José de Lima Massano admite exportações no final de 2027 ou em 2028, com a República Democrática do Congo como primeiro mercado.",
+  "## O que falta provar",
+  "Três perguntas vão decidir se a promessa se cumpre: se a qualidade será reconhecida, se os hospitais públicos vão comprar às fábricas nacionais e se o preço será melhor do que o do soro importado. Se as respostas forem positivas, o ganho não será só nas contas do Estado. Será também na cama do hospital."
  ],
- "fonte": "Jornal de Angola e Lusa (as fontes divergem no semestre do arranque)",
+ "fonte": "Jornal de Angola (AIPEX, 2.º semestre), Lusa/Mercado (1.º semestre), Diário Independente. As datas divergem.",
  "curto": "Soros",
  "foco": "pc",
  "numeros": [
@@ -22,6 +37,10 @@
   [
    "400 milhões",
    "de dólares gastos por ano a importar medicamentos"
+  ],
+  [
+   "3",
+   "fábricas de soro, pelo menos, previstas para 2027"
   ]
  ],
  "estado": "publicada",

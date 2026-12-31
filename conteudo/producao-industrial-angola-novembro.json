@@ -5,18 +5,40 @@
  "data": "2026-12-30",
  "foto": "industria",
  "alt": "Plataforma petrolífera iluminada ao anoitecer",
- "resumo": "Queda de novembro face a outubro. A indústria extractiva foi a que mais pesou.",
+ "resumo": "A queda de novembro veio quase toda da indústria extractiva. A eletricidade subiu e as fábricas ficaram praticamente paradas no mesmo nível.",
  "corpo": [
-  "A produção industrial de Angola caiu 9,55% em novembro, face a outubro.",
-  "A indústria extractiva foi a que mais pesou na queda."
+  "A produção industrial de Angola caiu 9,55% em novembro de 2026, face a outubro. Os números são do Instituto Nacional de Estatística (INE) e mostram um país onde a indústria ainda depende muito do que se tira do subsolo.",
+  "Em comparação com novembro de 2025, a descida foi menor: 2,07%.",
+  "## A explicação está na extração",
+  "A indústria extractiva, que inclui o petróleo, recuou 15,02% num só mês. Foi ela que puxou o resultado para baixo: sozinha, responde por quase 10 pontos percentuais da queda.",
+  "Olhando para um ano inteiro, o retrato é parecido. A extração está 13,39% abaixo de novembro de 2025 e é a principal razão da descida anual.",
+  "## O que subiu",
+  "Nem tudo caiu. A produção e distribuição de eletricidade, gás e vapor cresceu 5,75% e teve o melhor desempenho do mês.",
+  "A indústria transformadora, a que faz alimentos, bebidas, materiais de construção e outros produtos acabados, subiu 0,31%. É pouco, mas contraria a direção do total.",
+  "## As vendas também encolheram",
+  "O INE mede ainda o volume de negócios da indústria, ou seja, quanto as empresas faturam. Esse indicador desceu 32,88% em novembro, face ao mês anterior. Na transformação, pelo contrário, houve uma ligeira subida de 0,45%.",
+  "## Porque é que isto importa",
+  "Uma queda na extração pesa nas contas do país, porque o petróleo continua a ser uma fonte central de receitas e de divisas. Não quer dizer, por si só, que as fábricas tenham fechado portas ou que haja menos produtos nacionais nas prateleiras.",
+  "Convém também ler um mês com cautela. A produção de petróleo pode variar com paragens e manutenção, e os dados divulgados não explicam o motivo da descida de novembro.",
+  "## Dois retratos da mesma indústria",
+  "Dias antes, o Governo tinha destacado um número positivo: a indústria transformadora cresceu 11,46% nos quatro trimestres até setembro. Os dois dados não se contradizem. Um fala só das fábricas e de um ano inteiro; o outro junta o petróleo e olha para um único mês.",
+  "A pergunta para 2027 é se o crescimento das fábricas chega para compensar as oscilações do petróleo. Os próximos números do INE dirão se novembro foi uma exceção ou o início de uma tendência."
  ],
- "fonte": "INE, via Forbes África Lusófona",
+ "fonte": "INE, via Forbes África Lusófona e Lusa",
  "curto": "Indústria",
  "foco": "pr",
  "numeros": [
   [
    "−9,55%",
    "produção industrial de Angola em novembro, face a outubro"
+  ],
+  [
+   "−15,02%",
+   "queda da indústria extractiva no mesmo mês"
+  ],
+  [
+   "+5,75%",
+   "subida da eletricidade, gás e vapor"
   ]
  ],
  "estado": "publicada",

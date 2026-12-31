@@ -5,13 +5,29 @@
  "data": "2026-12-28",
  "foto": "fabricas-angolanas-crescem-11-46",
  "alt": "Tapetes e tubagens numa linha de produção",
- "resumo": "O crescimento da indústria transformadora, até setembro, é quase o dobro do da economia.",
+ "resumo": "O crescimento da indústria transformadora, até setembro, é quase o dobro do da economia. O que explica o número e o que ele não mostra.",
  "corpo": [
-  "A indústria transformadora de Angola cresceu 11,46% nos doze meses até setembro, segundo o Governo. É quase o dobro do crescimento da economia.",
-  "As fábricas usam hoje 54% da capacidade instalada. A meta é chegar a 65% em 2027.",
-  "A produção industrial total, que inclui o petróleo, seguiu outro caminho: caiu 9,55% em novembro, face a outubro, segundo o INE."
+  "As fábricas angolanas estão a crescer mais depressa do que o resto da economia. A indústria transformadora avançou 11,46% nos quatro trimestres até setembro de 2026, quase o dobro do crescimento do país, segundo o Governo.",
+  "O número foi apresentado pelo ministro da Indústria e Comércio, Rui Miguêns, no balanço de fim de ano do ministério.",
+  "## O que é a indústria transformadora",
+  "É a parte da indústria que pega em matéria-prima e faz um produto: farinha, massa, bolachas, sumos, cimento, plásticos. Não inclui a extração de petróleo nem de diamantes.",
+  "Por isso é o setor que melhor mostra se Angola produz cada vez mais daquilo que consome no dia a dia.",
+  "## Onde já se nota",
+  "Segundo o ministério, a produção nacional cobre quase toda a procura interna de vários alimentos processados, como farinhas, massas, bolachas, sumos e refrigerantes.",
+  "O Portal da Produção Nacional, onde as empresas se registam, reúne 829 empresas e 1.044 unidades industriais de todo o país. São mais 38% do que no terceiro trimestre de 2025.",
+  "## Metade das máquinas paradas",
+  "Há um dado que trava o entusiasmo: as fábricas usam 54% da capacidade instalada. Dito de outra forma, quase metade do que podiam produzir continua por aproveitar. A meta do Governo é chegar a 65% em 2027.",
+  "O balanço do ministério não detalha as razões. É aí que está a margem para crescer sem construir uma única fábrica nova.",
+  "## A economia fora do petróleo",
+  "O contexto ajuda. No terceiro trimestre de 2026, o PIB angolano cresceu 4,57% em relação ao mesmo período de 2025. Sem o petróleo, a subida foi de 6,51%.",
+  "As atividades fora do petróleo e dos diamantes já representam mais de 81% da economia. Há cinco anos eram cerca de 74%.",
+  "## O outro lado dos números",
+  "Nem todos os indicadores apontam para cima. A produção industrial total, que inclui o petróleo, caiu 9,55% em novembro face a outubro, segundo o INE. Nesse mês, a indústria transformadora ficou quase igual, com mais 0,31%.",
+  "Os dados de crescimento foram divulgados pelo próprio Governo, num balanço do seu trabalho. Falta saber como o crescimento se distribui: que setores puxaram mais, em que províncias e quantos empregos foram criados.",
+  "## O que muda para si",
+  "Mais produção nacional pode significar mais emprego e menos dependência de produtos importados, que ficam mais caros quando o kwanza perde valor. Se isso chega ao preço nas lojas é outra questão, e é por aí que as famílias vão avaliar o ano de 2027."
  ],
- "fonte": "Lusa, Mercado e Forbes África Lusófona",
+ "fonte": "Mercado, Lusa, Forbes África Lusófona/INE",
  "curto": "Fábricas",
  "foco": "pc",
  "numeros": [
@@ -24,8 +40,8 @@
    "da capacidade das fábricas está em uso"
   ],
   [
-   "65%",
-   "é a meta de utilização para 2027"
+   "1.044",
+   "unidades industriais no Portal da Produção Nacional"
   ]
  ],
  "estado": "publicada",
