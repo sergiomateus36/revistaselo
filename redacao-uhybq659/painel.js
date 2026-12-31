@@ -1,0 +1,155 @@
+(() => {
+  'use strict';
+  if (top !== self) { document.documentElement.textContent = ''; return; }
+  const REPO = 'sergiomateus36/revistaselo', API = `https://api.github.com/repos/${REPO}/`, GUARDA = 'selo-redacao';
+  const TEMAS = ['Política', 'Economia', 'Negócios', 'Empreendedorismo', 'Sociedade', 'Cultura', 'Opinião'];
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  let chave = '', noticias = [], atual = null, novaFoto = null, relogio, urlFoto = '';
+
+  const url = new URL('https://github.com/settings/personal-access-tokens/new');
+  Object.entries({ name: 'Painel Revista Selo', description: 'Publicar notícias em revistaselo.com', target_name: 'sergiomateus36', expires_in: '90', contents: 'write' }).forEach(([k, v]) => url.searchParams.set(k, v));
+  $('#criar').href = url;
+  $('#tema').append(...TEMAS.map(t => new Option(t, t)));
+
+  const avisa = (t, erro) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('erro', !!erro); a.hidden = !t; };
+  const mostra = v => { ['ligar', 'entrar', 'lista', 'editar'].forEach(x => $('#v-' + x).hidden = x !== v); $('#sair').hidden = !chave; scrollTo(0, 0); };
+  const ler = () => { try { return JSON.parse(localStorage.getItem(GUARDA)); } catch { return null; } };
+
+  // cifra: a chave só fica guardada depois de cifrada com a palavra-passe
+  const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+  const d64 = s => Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0));
+  const texto = s => new TextEncoder().encode(s);
+  const derivar = async (p, sal) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: 600000 }, await crypto.subtle.importKey('raw', texto(p), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+
+  const gh = async (cam, op = {}) => {
+    const r = await fetch(API + cam, { cache: 'no-store', ...op, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + chave, 'X-GitHub-Api-Version': '2022-11-28' } });
+    if (r.ok) return r.status === 204 ? null : r.json();
+    const e = new Error(({ 401: 'A chave do GitHub expirou ou foi anulada. Crie uma nova e ligue o painel outra vez.', 403: 'A chave não tem permissão para alterar o site. Confirme "Contents: Read and write" no repositório revistaselo.', 404: 'O repositório não foi encontrado com esta chave. Confirme que escolheu revistaselo.', 409: 'A notícia foi alterada noutro lado. Volte à lista e abra-a de novo.', 422: 'O GitHub recusou os dados. Volte à lista e tente de novo.' })[r.status] || `O GitHub não respondeu como esperado (${r.status}). Tente de novo.`);
+    e.estado = r.status; throw e;
+  };
+  const erro = e => avisa(e instanceof TypeError ? 'Sem ligação à internet. Tente de novo.' : e.message, true);
+  const ocupa = async (bts, fn) => { bts.forEach(b => b.disabled = true); try { await fn(); } catch (e) { erro(e); } finally { bts.forEach(b => b.disabled = false); } };
+
+  const bloquear = () => { chave = ''; noticias = []; atual = novaFoto = null; clearTimeout(relogio); $('#lista').textContent = ''; $('#f-not').reset(); $('#passe').value = ''; avisa(''); mostra(ler() ? 'entrar' : 'ligar'); };
+  const adia = () => { if (!chave) return; clearTimeout(relogio); relogio = setTimeout(bloquear, 60 * 60e3); };
+  ['pointerdown', 'keydown'].forEach(x => addEventListener(x, adia));
+  $('#sair').onclick = bloquear;
+
+  $('#f-ligar').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-ligar button'), async () => {
+    if ($('#nova').value !== $('#nova2').value) throw new Error('As duas palavras-passe não são iguais.');
+    chave = $('#chave').value.trim(); avisa('A verificar a chave…');
+    try {
+      const r = await gh(''); if (!r.permissions || !r.permissions.push) throw new Error('Esta chave só permite ler. Mude "Contents" para "Read and write".');
+      const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await derivar($('#nova').value, sal), texto(chave));
+      localStorage.setItem(GUARDA, JSON.stringify({ sal: b64(sal), iv: b64(iv), c: b64(new Uint8Array(c)) }));
+    } catch (e) { chave = ''; throw e; }
+    $('#f-ligar').reset(); adia(); await listar();
+  }); };
+  $('#f-entrar').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-entrar button'), async () => {
+    const g = ler(); avisa('A entrar…');
+    try { chave = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d64(g.iv) }, await derivar($('#passe').value, d64(g.sal)), d64(g.c))); }
+    catch { throw new Error('Palavra-passe errada.'); }
+    $('#passe').value = ''; adia(); await listar();
+  }); };
+  $('#esquecer').onclick = () => $('#conf-esquecer').hidden = false;
+  $('#esquecer-sim').onclick = () => { localStorage.removeItem(GUARDA); $('#conf-esquecer').hidden = true; bloquear(); };
+
+  // lista
+  const listar = async () => {
+    avisa('A carregar as notícias…');
+    const ramo = await gh('git/ref/heads/main'), arv = await gh('git/trees/' + ramo.object.sha + '?recursive=1');
+    const fs = arv.tree.filter(f => /^conteudo\/[a-z0-9-]+\.json$/.test(f.path)), res = [];
+    for (let i = 0; i < fs.length; i += 10) res.push(...await Promise.all(fs.slice(i, i + 10).map(async f => {
+      let v; const k = 'n:' + f.sha; try { v = sessionStorage.getItem(k); } catch {}
+      if (!v) { v = new TextDecoder().decode(d64((await gh('git/blobs/' + f.sha)).content)); try { sessionStorage.setItem(k, v); } catch {} }
+      try { return { ...JSON.parse(v), sha: f.sha }; } catch { return null; }
+    })));
+    noticias = res.filter(Boolean).sort((a, b) => (b.publicado || '').localeCompare(a.publicado || ''));
+    avisa(''); desenhar(); mostra('lista');
+  };
+  const limpo = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const el = (t, p = {}, ...f) => { const x = Object.assign(document.createElement(t), p); x.append(...f); return x; };
+  const desenhar = () => {
+    const p = limpo($('#proc').value), v = noticias.filter(n => limpo(n.titulo + ' ' + n.tema).includes(p));
+    $('#lista').replaceChildren(...v.map(n => el('li', {}, el('button', { type: 'button', onclick: () => abrir(n) },
+      el('img', { src: '../img/' + n.foto + '.jpg', alt: '', loading: 'lazy' }),
+      el('span', {}, el('b', { textContent: n.titulo }), n.estado === 'publicada' ? '' : el('span', { className: 'ras', textContent: 'Rascunho, ' }), `${n.tema}, ${n.data.split('-').reverse().join('/')}`)))));
+    $('#vazio').hidden = v.length > 0;
+  };
+  $('#proc').oninput = desenhar;
+  $('#criar-nova').onclick = () => abrir(null);
+  $('#voltar').onclick = () => { avisa(''); mostra('lista'); };
+
+  // editor
+  const contar = () => $$('[data-conta]').forEach(s => { const c = $('#' + s.dataset.conta); s.textContent = `${c.value.length} de ${c.maxLength} caracteres`; });
+  $('#f-not').addEventListener('input', contar);
+  const abrir = n => {
+    atual = n; novaFoto = null; $('#f-not').reset(); avisa(''); $('#conf-apagar').hidden = true;
+    $('#ed-tit').textContent = n ? 'Editar notícia' : 'Nova notícia'; $('#apagar').hidden = !n;
+    const h = new Date(); $('#data').value = n ? n.data : new Date(h - h.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    if (n) { ['titulo', 'tema', 'resumo', 'alt', 'curto', 'fonte'].forEach(k => $('#' + k).value = n[k] || ''); $('#foco').value = n.foco || 'pc'; $('#corpo').value = (n.corpo || []).join('\n\n'); $('#numeros').value = (n.numeros || []).map(x => x.join(' | ')).join('\n'); }
+    $('#ver').hidden = !n; if (n) $('#ver').src = '../img/' + n.foto + '.jpg'; else $('#ver').removeAttribute('src');
+    $('#rascunho').textContent = n && n.estado === 'publicada' ? 'Tirar do site e guardar' : 'Guardar rascunho'; contar(); mostra('editar');
+  };
+  // redesenhar a fotografia reduz o peso e retira a localização e outros dados da câmara
+  $('#foto').onchange = async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    try {
+      const im = await createImageBitmap(f), k = Math.min(1, 1400 / im.width, 1400 / im.height), c = el('canvas', { width: Math.round(im.width * k), height: Math.round(im.height * k) });
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .84)); novaFoto = new Uint8Array(await b.arrayBuffer());
+      URL.revokeObjectURL(urlFoto); $('#ver').src = urlFoto = URL.createObjectURL(b); $('#ver').hidden = false;
+      avisa(im.width < 900 ? 'A fotografia é pequena e pode ficar desfocada na capa.' : '');
+    } catch { novaFoto = null; avisa('Não foi possível abrir esta fotografia. Use JPG ou PNG.', true); }
+  };
+  const gravar = async (msg, mudancas) => { // um só commit com todos os ficheiros
+    const ref = await gh('git/ref/heads/main'), base = await gh('git/commits/' + ref.object.sha), tree = [];
+    for (const m of mudancas) tree.push({ path: m.path, mode: '100644', type: 'blob', sha: m.apagar ? null : (await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: b64(m.dados), encoding: 'base64' }) })).sha });
+    const t = await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree.sha, tree }) });
+    const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: t.sha, parents: [ref.object.sha] }) });
+    await gh('git/refs/heads/main', { method: 'PATCH', body: JSON.stringify({ sha: c.sha, force: false }) }); return c.sha;
+  };
+  const esperar = async (sha, fim) => {
+    for (let i = 0; i < 40; i++) {
+      await new Promise(r => setTimeout(r, 6000)); if (!chave) return;
+      try { if ((await (await fetch('../versao.txt?' + Date.now(), { cache: 'no-store' })).text()).trim() === sha) { avisa(fim); return; } } catch {}
+    }
+    avisa('Ficou guardado, mas o site está a demorar a atualizar. Veja o site daqui a uns minutos.');
+  };
+  const mexer = async n => {
+    // confirma que ninguém mudou a notícia entretanto
+    if (n) { const f = await gh('contents/conteudo/' + n.slug + '.json?ref=main'); if (f.sha !== n.sha) { const e = new Error('Esta notícia foi alterada noutro aparelho. Volte à lista e abra-a de novo.'); e.estado = 409; throw e; } }
+  };
+  $('#f-not').onsubmit = ev => {
+    ev.preventDefault(); const estado = (ev.submitter && ev.submitter.value) || 'rascunho';
+    ocupa($$('#f-not button'), async () => {
+      if (!novaFoto && !atual) throw new Error('Falta a fotografia.');
+      const v = k => $('#' + k).value.trim();
+      const numeros = v('numeros').split('\n').map(l => l.split('|').map(x => x.trim())).filter(x => x[0]);
+      if (numeros.length > 3 || numeros.some(x => x.length !== 2 || !x[1])) throw new Error('Nos números em destaque, escreva até 3 linhas no formato: 30% | taxa máxima do imposto');
+      avisa(estado === 'publicada' ? 'A publicar…' : 'A guardar…');
+      let slug = atual && atual.slug;
+      if (!slug) { const s = limpo(v('titulo')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70).replace(/-$/, '').padEnd(3, '0'); slug = s; for (let i = 2; noticias.some(n => n.slug === slug); i++) slug = s + '-' + i; }
+      await mexer(atual);
+      if (!atual) { try { await gh('contents/conteudo/' + slug + '.json?ref=main'); slug += '-' + Date.now().toString(36); } catch (e) { if (e.estado !== 404) throw e; } }
+      const foto = novaFoto ? slug + '-' + Date.now().toString(36) : atual.foto;
+      const { sha: _, ...antes } = atual || {};
+      const n = { ...antes, slug, tema: v('tema'), titulo: v('titulo'), data: v('data'), foto, alt: v('alt'), resumo: v('resumo'), corpo: v('corpo').split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean), fonte: v('fonte'), curto: v('curto'), foco: v('foco'), numeros, estado, publicado: atual && atual.estado === 'publicada' ? atual.publicado : new Date().toISOString().slice(0, 19) + 'Z' };
+      const m = [{ path: `conteudo/${slug}.json`, dados: texto(JSON.stringify(n, null, 1) + '\n') }];
+      if (novaFoto) m.push({ path: `img/${foto}.jpg`, dados: novaFoto });
+      const estava = atual && atual.estado === 'publicada';
+      const sha = await gravar((estado === 'publicada' ? 'Publicar: ' : 'Rascunho: ') + slug, m); novaFoto = null;
+      await listar();
+      if (estado === 'publicada' || estava) { avisa('Guardado. O site está a atualizar, costuma demorar um a dois minutos…'); esperar(sha, estado === 'publicada' ? 'Já está no site: ' + n.titulo : 'A notícia saiu do site e ficou em rascunho.'); } else avisa('Rascunho guardado.');
+    });
+  };
+  $('#apagar').onclick = () => { $('#conf-apagar').hidden = false; $('#apagar-nao').focus(); };
+  $('#apagar-nao').onclick = () => $('#conf-apagar').hidden = true;
+  $('#apagar-sim').onclick = () => ocupa($$('#f-not button'), async () => {
+    avisa('A apagar…'); const n = atual; await mexer(n);
+    const sha = await gravar('Apagar: ' + n.slug, [{ path: `conteudo/${n.slug}.json`, apagar: true }]);
+    await listar(); avisa('Notícia apagada. O site está a atualizar…'); esperar(sha, 'A notícia já não está no site.');
+  });
+  bloquear();
+})();

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Redação | Revista Selo</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="painel.css"><script src="painel.js" defer></script>
+</head>
+<body>
+<header class="barra"><img src="../favicon.svg" alt="" width="34" height="34"><strong>Redação</strong><span class="esp"></span><a href="../" target="_blank" rel="noopener">Ver site</a><button id="sair" type="button" hidden>Bloquear</button></header>
+<main>
+<p id="aviso" role="status" hidden></p>
+
+<section id="v-ligar" class="estreito" hidden>
+<h1>Ligar o painel</h1>
+<p>Faz-se uma vez em cada aparelho. A chave fica cifrada neste browser com a palavra-passe que escolher.</p>
+<ol>
+<li><a id="criar" target="_blank" rel="noopener noreferrer">Criar a chave no GitHub</a>. Em "Repository access", escolha "Only select repositories" e depois <b>revistaselo</b>. Confirme que "Contents" está em "Read and write".</li>
+<li>Carregue em "Generate token" e copie a chave.</li>
+<li>Cole-a aqui e escolha a palavra-passe do painel.</li>
+</ol>
+<form id="f-ligar" autocomplete="on"><input type="text" name="username" value="redacao" autocomplete="username" hidden>
+<label>Chave do GitHub<input id="chave" type="password" autocomplete="off" required spellcheck="false"></label>
+<label>Palavra-passe do painel<input id="nova" type="password" autocomplete="new-password" minlength="12" required><small>Pelo menos 12 caracteres.</small></label>
+<label>Repita a palavra-passe<input id="nova2" type="password" autocomplete="new-password" minlength="12" required></label>
+<button class="pri">Ligar este aparelho</button></form>
+</section>
+
+<section id="v-entrar" class="estreito" hidden>
+<h1>Entrar na redação</h1>
+<form id="f-entrar"><input type="text" name="username" value="redacao" autocomplete="username" hidden>
+<label>Palavra-passe do painel<input id="passe" type="password" autocomplete="current-password" required></label>
+<button class="pri">Entrar</button></form>
+<p><button id="esquecer" class="lig" type="button">Esqueci-me da palavra-passe</button></p>
+<div id="conf-esquecer" hidden><p>A chave guardada neste aparelho é apagada e terá de ligar o painel outra vez. As notícias não se perdem.</p><button id="esquecer-sim" type="button">Apagar e ligar de novo</button></div>
+</section>
+
+<section id="v-lista" hidden>
+<div class="cab"><h1>Notícias</h1><button id="criar-nova" class="pri" type="button">Nova notícia</button></div>
+<label class="proc">Procurar<input id="proc" type="search"></label>
+<ul id="lista"></ul><p id="vazio" hidden>Nenhuma notícia com essas palavras.</p>
+</section>
+
+<section id="v-editar" hidden>
+<button id="voltar" class="lig" type="button">Voltar às notícias</button>
+<h1 id="ed-tit">Nova notícia</h1>
+<form id="f-not">
+<div class="foto"><img id="ver" alt="" hidden><label class="bot">Escolher fotografia<input id="foto" type="file" accept="image/*"></label><small>Só fotografias suas ou de uso livre. Largura ideal: 1200 px ou mais.</small></div>
+<div class="campos">
+<label>Título<input id="titulo" maxlength="90" required><small data-conta="titulo"></small></label>
+<div class="dois"><label>Tema<select id="tema"></select></label><label>Data<input id="data" type="date" required></label></div>
+<label>Resumo<textarea id="resumo" rows="2" maxlength="180" required></textarea><small data-conta="resumo"></small></label>
+<label>Texto<textarea id="corpo" rows="10" required></textarea><small>Deixe uma linha em branco entre parágrafos.</small></label>
+<label>O que se vê na fotografia<input id="alt" maxlength="140" required><small>Para quem usa leitor de ecrã. Não aparece na página.</small></label>
+<details><summary>Mais opções</summary>
+<label>Palavra curta na capa<input id="curto" maxlength="14"><small>Sem ela, aparece o tema.</small></label>
+<label>Parte da fotografia a mostrar<select id="foco"><option value="pc">Centro</option><option value="pl">Esquerda</option><option value="pr">Direita</option></select></label>
+<label>Números em destaque<textarea id="numeros" rows="3" placeholder="30% | taxa máxima do imposto"></textarea><small>Um por linha: o número, uma barra | e a explicação. Até 3.</small></label>
+<label>Fonte, para controlo interno<input id="fonte" maxlength="300"><small>Não aparece no site.</small></label>
+</details>
+<div class="acoes"><button class="pri" id="publicar" value="publicada">Publicar</button><button id="rascunho" value="rascunho">Guardar rascunho</button><span class="esp"></span><button id="apagar" type="button" class="per" hidden>Apagar</button></div>
+<div id="conf-apagar" class="caixa" hidden><p>Apagar esta notícia do site? O link deixa de funcionar.</p><button id="apagar-sim" type="button" class="per">Apagar notícia</button> <button id="apagar-nao" type="button">Manter</button></div>
+</div></form>
+</section>
+</main>
+</body>
+</html>
