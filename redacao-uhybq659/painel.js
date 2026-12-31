@@ -136,7 +136,7 @@
       if (!atual) { try { await gh('contents/conteudo/' + slug + '.json?ref=main'); slug += '-' + Date.now().toString(36); } catch (e) { if (e.estado !== 404) throw e; } }
       const foto = novaFoto ? slug + '-' + Date.now().toString(36) : atual.foto;
       const { sha: _, ...antes } = atual || {};
-      const n = { ...antes, slug, tema: v('tema'), titulo: v('titulo'), data: v('data'), foto, alt: v('alt'), resumo: v('resumo'), corpo: v('corpo').split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean), fonte: v('fonte'), curto: v('curto'), foco: v('foco'), numeros, estado, publicado: atual && atual.estado === 'publicada' ? atual.publicado : new Date().toISOString().slice(0, 19) + 'Z' };
+      const n = { ...antes, slug, tema: v('tema'), titulo: v('titulo'), data: v('data'), foto, alt: v('alt'), resumo: v('resumo'), corpo: v('corpo').replace(/^(##\s.*)$/gm, '\n$1\n').split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean), fonte: v('fonte'), curto: v('curto'), foco: v('foco'), numeros, estado, publicado: atual && atual.estado === 'publicada' ? atual.publicado : new Date().toISOString().slice(0, 19) + 'Z' };
       const m = [{ path: `conteudo/${slug}.json`, dados: texto(JSON.stringify(n, null, 1) + '\n') }];
       if (novaFoto) m.push({ path: `img/${foto}.jpg`, dados: novaFoto });
       const estava = atual && atual.estado === 'publicada';
