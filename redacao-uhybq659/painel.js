@@ -22,7 +22,7 @@
   const derivar = async (p, sal) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: 600000 }, await crypto.subtle.importKey('raw', texto(p), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 
   const gh = async (cam, op = {}) => {
-    const r = await fetch(API + cam, { cache: 'no-store', ...op, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + chave, 'X-GitHub-Api-Version': '2022-11-28' } });
+    const r = await fetch((API + cam).replace(/\/$/, ''), { cache: 'no-store', ...op, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + chave, 'X-GitHub-Api-Version': '2022-11-28' } });
     if (r.ok) return r.status === 204 ? null : r.json();
     const e = new Error(({ 401: 'A chave do GitHub expirou ou foi anulada. Crie uma nova e ligue o painel outra vez.', 403: 'A chave não tem permissão para alterar o site. Confirme "Contents: Read and write" no repositório revistaselo.', 404: 'O repositório não foi encontrado com esta chave. Confirme que escolheu revistaselo.', 409: 'A notícia foi alterada noutro lado. Volte à lista e abra-a de novo.', 422: 'O GitHub recusou os dados. Volte à lista e tente de novo.' })[r.status] || `O GitHub não respondeu como esperado (${r.status}). Tente de novo.`);
     e.estado = r.status; throw e;
@@ -37,7 +37,8 @@
 
   $('#f-ligar').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-ligar button'), async () => {
     if ($('#nova').value !== $('#nova2').value) throw new Error('As duas palavras-passe não são iguais.');
-    chave = $('#chave').value.trim(); avisa('A verificar a chave…');
+    chave = $('#chave').value.replace(/[^\w]/g, ''); if (!/^github_pat_\w{60,}$/.test(chave)) { chave = ''; throw new Error('A chave não está completa. Começa por github_pat_. Copie-a outra vez no GitHub, com o botão de copiar.'); }
+    avisa('A verificar a chave…');
     try {
       const r = await gh(''); if (!r.permissions || !r.permissions.push) throw new Error('Esta chave só permite ler. Mude "Contents" para "Read and write".');
       const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
