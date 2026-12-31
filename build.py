@@ -56,7 +56,7 @@ def pag(r,tit,desc,url,img,corpo,ld,tipo,cls='',com=False):
 <header class="topo"><a class="logo" href="{r or './'}" aria-label="Revista Selo, página inicial">{SELO}<span>Revista Selo</span></a>
 <nav aria-label="Temas">{''.join(f'<a href="{r}#{C[t]}" data-tema="{C[t]}">{t}</a>' for t in usados)}</nav>
 <button class="lupa" type="button" aria-label="Pesquisar" aria-expanded="false" aria-controls="pesquisa">{LUPA}</button></header>
-<div id="pesquisa" class="pesquisa" hidden><label for="q">Pesquisar na Selo</label><input id="q" type="search" autocomplete="off" placeholder="Imposto, vistos, indústria…"><ul id="res">{''.join(f'<li><a href="{r}noticias/{n["slug"]}.html"><span>{n["tema"]}</span>{e(n["titulo"])}<i hidden>{e(n["resumo"]+" "+" ".join(n["corpo"]))}</i></a></li>' for n in N)}</ul><p id="nada" hidden>Não há notícias com essas palavras. Experimente outra.</p></div>
+<div id="pesquisa" class="pesquisa" hidden><label for="q">Pesquisar na Selo</label><input id="q" type="search" autocomplete="off" placeholder="Imposto, vistos, indústria…"><ul id="res">{''.join(f'<li><a href="{r}noticias/{n["slug"]}.html"><span>{n["tema"]}</span>{e(n["titulo"])}<i hidden>{e(n["resumo"]+" "+" ".join(p for p in n["corpo"] if p[:3]!="## "))}</i></a></li>' for n in N)}</ul><p id="nada" hidden>Não há notícias com essas palavras. Experimente outra.</p></div>
 <main id="conteudo">{corpo}</main>
 <footer class="rodape"><div><p class="lema">O Mundo, assunto a assunto.</p><p>Revista digital para angolanos, em Angola e na diáspora.</p></div>
 <div><h2>Siga a Selo</h2><p><a href="{IG}">Instagram</a><a href="{FB}">Facebook</a><a href="{r}feed.xml">RSS</a></p></div>
@@ -80,7 +80,7 @@ for i,n in enumerate(T):
     u=f"{U}noticias/{n['slug']}.html"; o=([x for x in T[:40] if x is not n and x['tema']==n['tema']][:1]+[x for x in T[:40] if x is not n and x['tema']!=n['tema']])[:3]; q=quote(u,safe=''); t=quote(n['titulo'])
     nums=f'''<aside class="resumo" aria-label="Em números"><ul>{''.join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a,b in n['numeros'])}</ul></aside>''' if n['numeros'] else ''
     c=f'''<article class="art"><header class="{C[n['tema']]}"><div><p class="tema">{n['tema']}</p><h1>{e(n['titulo'])}</h1><p class="entrada">{e(n['resumo'])}</p><p class="meta">Revista Selo, {hora(n)}</p></div><figure>{img('../',n,n['alt'],False)}</figure></header>
-<div class="leitura{'' if n['numeros'] else ' so'}">{nums}<div class="corpo">{''.join(f'<p>{e(p)}</p>' for p in n['corpo'])}
+<div class="leitura{'' if n['numeros'] else ' so'}">{nums}<div class="corpo">{''.join(f'<h2>{e(p[3:])}</h2>' if p.startswith('## ') else f'<p>{e(p)}</p>' for p in n['corpo'])}
 <div class="partilha"><span>Partilhar</span><a href="https://wa.me/?text={t}%20{q}">WhatsApp</a><a href="https://www.facebook.com/sharer/sharer.php?u={q}">Facebook</a><a href="https://www.linkedin.com/sharing/share-offsite/?url={q}">LinkedIn</a><button type="button" data-copiar="{u}">Copiar link</button></div></div></div></article>
 {f'''<section class="comentarios" id="comentarios" aria-labelledby="h-com" data-url="{e(K['url'])}" data-chave="{e(K['chave'])}" data-slug="{n['slug']}" hidden></section>''' if K else ''}
 <section class="todas mais"><header><h2>Leia também</h2></header><div class="grelha tres">{''.join(peca('../',x) for x in o)}</div></section>'''
