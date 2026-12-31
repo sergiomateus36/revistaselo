@@ -2,6 +2,8 @@ name: Publicar o site
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '1,8,16,31,46 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,22 +11,30 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
       name: github-pages
-      url: ${{ steps.pub.outputs.page_url }}
+      url: https://revistaselo.com/
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - run: python3 build.py
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+      - id: ver
+        name: Ver se há notícias novas para mostrar
+        run: |
+          atual="$(curl -sf --max-time 20 https://revistaselo.com/versao.txt || true)"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$atual" = "$(cat _site/versao.txt)" ]; then echo "novo=nao" >> "$GITHUB_OUTPUT"; else echo "novo=sim" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.ver.outputs.novo == 'sim'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - if: steps.ver.outputs.novo == 'sim'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: _site
-      - id: pub
+      - if: steps.ver.outputs.novo == 'sim'
+        id: pub
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
