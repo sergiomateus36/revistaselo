@@ -22,5 +22,8 @@
  "foco": "pc",
  "numeros": [],
  "estado": "publicada",
- "publicado": "2027-01-01T00:00:00Z"
+ "publicado": "2027-01-01T00:00:00Z",
+ "assuntos": [
+  "Diáspora"
+ ]
 }
