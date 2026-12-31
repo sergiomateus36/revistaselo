@@ -5,7 +5,7 @@ from email.utils import format_datetime
 from datetime import datetime, timezone
 from urllib.parse import quote
 U='https://revistaselo.com/'
-IG='https://www.instagram.com/revistaselo/'; FB='https://www.facebook.com/profile.php?id=61552142076866'; WA='https://wa.me/351935913073'
+IG='https://www.instagram.com/revistaselo/'; FB='https://www.facebook.com/profile.php?id=61552142076866'; WA='https://wa.me/351935913073'; EM='info@revistaselo.com'
 M='janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split()
 C={'Política':'pol','Economia':'eco','Negócios':'neg','Empreendedorismo':'emp','Sociedade':'soc','Cultura':'cul','Opinião':'opi'}
 CSP="default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"
@@ -60,20 +60,20 @@ def pag(r,tit,desc,url,img,corpo,ld,tipo,cls='',com=False):
 <main id="conteudo">{corpo}</main>
 <footer class="rodape"><div><p class="lema">O Mundo, assunto a assunto.</p><p>Revista digital para angolanos, em Angola e na diáspora.</p></div>
 <div><h2>Siga a Selo</h2><p><a href="{IG}">Instagram</a><a href="{FB}">Facebook</a><a href="{r}feed.xml">RSS</a></p></div>
-<div><h2>Fale connosco</h2><p><a href="{WA}">WhatsApp +351 935 913 073</a></p></div><p class="mini">© 2026 Revista Selo</p></footer>
+<div><h2>Fale connosco</h2><p><a href="mailto:{EM}">{EM}</a><a href="{WA}">WhatsApp +351 935 913 073</a></p></div><p class="mini">© 2026 Revista Selo</p></footer>
 </body>
 </html>
 '''
 def img(r,n,alt='',lazy=True): return f'<img class="{n["foco"]}" src="{r}img/{n["foto"]}.jpg" alt="{e(alt)}"{" loading=lazy" if lazy else ""} width="1200" height="800">'
 def painel(n): return f'''<a class="painel {C[n['tema']]}" href="noticias/{n['slug']}.html">{img('',n,lazy=False)}<span class="curto" aria-hidden="true">{e(n['curto'])}</span><span class="txt"><span class="tema">{n['tema']}</span><span class="tit">{e(n['titulo'])}</span><span class="res">{e(n['resumo'])}</span></span></a>'''
 def peca(r,n,h='h3'): return f'''<article class="peca" data-tema="{C[n['tema']]}"><a href="{r}noticias/{n['slug']}.html"><span class="foto">{img(r,n)}</span><span class="tema {C[n['tema']]}">{n['tema']}</span><{h}>{e(n['titulo'])}</{h}></a><p>{e(n['resumo'])}</p>{hora(n)}</article>'''
-org={'@type':'NewsMediaOrganization','name':'Revista Selo','url':U,'logo':U+'img/logo.png','sameAs':[IG,FB]}
+org={'@type':'NewsMediaOrganization','name':'Revista Selo','url':U,'logo':U+'img/logo.png','sameAs':[IG,FB],'email':EM}
 F=[(n,*n['numeros'][0]) for n in N if n['numeros']][:4]
 corpo=f'''<h1 class="so-leitor">Revista Selo: notícias de Angola e do mundo</h1>
 <section class="capa" aria-label="Em destaque">{''.join(map(painel,CAPA))}</section>
 <section class="numeros" aria-labelledby="hn"><h2 id="hn">A atualidade em números</h2><ul>{''.join(f'<li><a href="noticias/{n["slug"]}.html"><b>{e(a)}</b><span>{e(b)}</span></a></li>' for n,a,b in F)}</ul></section>
 <section class="todas" id="noticias"><header><h2>Últimas notícias</h2><div class="filtros" role="group" aria-label="Filtrar por tema"><button type="button" data-f="" aria-pressed="true">Todas</button>{''.join(f'<button type="button" data-f="{C[t]}" aria-pressed="false">{t}</button>' for t in usados)}</div></header><div class="grelha">{''.join(peca('',n) for n in GRELHA)}</div>{'<p class="arquivo"><a href="arquivo.html">Ver todas as notícias</a></p>' if len(T)>len(GRELHA) else ''}</section>
-<section class="sobre" id="sobre"><h2>O que está a acontecer, em poucas linhas.</h2><div><p>A Selo acompanha política, economia, negócios, sociedade e cultura. Explica cada assunto de forma simples, para quem vive em Angola e na diáspora.</p><p>Tem uma notícia, uma correção ou quer anunciar a sua marca?</p><p class="botoes"><a class="bt" href="{WA}">Escrever no WhatsApp</a><a class="bt claro" href="{IG}">Seguir no Instagram</a></p></div></section>'''
+<section class="sobre" id="sobre"><h2>O que está a acontecer, em poucas linhas.</h2><div><p>A Selo acompanha política, economia, negócios, sociedade e cultura. Explica cada assunto de forma simples, para quem vive em Angola e na diáspora.</p><p>Tem uma notícia, uma correção ou quer anunciar a sua marca?</p><p class="botoes"><a class="bt" href="{WA}">Escrever no WhatsApp</a><a class="bt claro" href="mailto:{EM}">Enviar e-mail</a></p></div></section>'''
 def w(p,s): p=f'{O}/{p}'; os.makedirs(os.path.dirname(p) or '.',exist_ok=True); open(p,'w',encoding='utf-8').write(s)
 w('index.html',pag('','Revista Selo | Notícias de Angola e do mundo','Revista Selo: notícias de Angola, Portugal e do mundo sobre política, economia, negócios, sociedade e cultura.',U,N[0]['foto'],corpo,{'@context':'https://schema.org','@graph':[org,{'@type':'WebSite','name':'Revista Selo','url':U,'inLanguage':'pt'}]},'website','inicio'))
 for i,n in enumerate(T):
