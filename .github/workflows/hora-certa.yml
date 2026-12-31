@@ -1,0 +1,44 @@
+name: Publicar à hora marcada
+# Espera pela próxima notícia com hora marcada (até 5 horas) e manda publicar o site nesse minuto.
+on:
+  push:
+    branches: [main]
+    paths: ['conteudo/**', '.github/workflows/hora-certa.yml']
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: hora-certa
+  cancel-in-progress: true
+jobs:
+  esperar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'P'
+          import glob, json, subprocess, time, os
+          from datetime import datetime, timezone
+          t = lambda: datetime.now(timezone.utc).timestamp()
+          horas = set()
+          for f in glob.glob('conteudo/*.json'):
+              try:
+                  n = json.load(open(f, encoding='utf-8'))
+                  if n.get('estado') == 'publicada': horas.add(datetime.fromisoformat(n['publicado'].replace('Z', '+00:00')).timestamp())
+              except Exception as e: print(f, e)
+          fim = t() + 5 * 3600
+          for h in sorted(x for x in horas if t() < x <= fim):
+              print('A esperar até', datetime.fromtimestamp(h, timezone.utc), flush=True)
+              while t() < h + 1: time.sleep(min(30, max(0.5, h + 1 - t())))
+              subprocess.run(['gh', 'workflow', 'run', 'publicar.yml', '--repo', os.environ['REPO'], '--ref', 'main'], check=True)
+              print('Publicação pedida', flush=True)
+          P
