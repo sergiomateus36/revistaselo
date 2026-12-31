@@ -10,6 +10,8 @@ M='janeiro fevereiro março abril maio junho julho agosto setembro outubro novem
 C={'Política':'pol','Economia':'eco','Negócios':'neg','Empreendedorismo':'emp','Sociedade':'soc','Cultura':'cul','Opinião':'opi'}
 CSP="default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"
 e=html.escape
+K=json.load(open('comentarios.json',encoding='utf-8'))
+if not re.fullmatch(r'https://[a-z0-9]+\.supabase\.co',K.get('url','')) or not K.get('chave'): K=None
 def ler(p):
     n=json.load(open(p,encoding='utf-8')); s=os.path.basename(p)[:-5]
     ok=n.get('slug')==s and re.fullmatch(r'[a-z0-9-]{3,90}',s) and n.get('tema') in C and re.fullmatch(r'\d{4}-\d\d-\d\d',n.get('data','')) and re.fullmatch(r'[a-z0-9-]+',n.get('foto','')) and os.path.exists(f"img/{n['foto']}.jpg") and n.get('titulo') and n.get('resumo') and n.get('corpo')
@@ -22,19 +24,21 @@ assert T, 'Sem notícias publicadas'
 N=T[:300]; CAPA=T[:6]; GRELHA=T[:30]
 O='_site'; shutil.rmtree(O,ignore_errors=True); os.makedirs(O)
 for x in ('img','fonts'): shutil.copytree(x,f'{O}/{x}')
-for x in ['estilo.css','selo.js','favicon.svg']: shutil.copy(x,O)
-for x in glob.glob('redacao-*'): shutil.copytree(x,f'{O}/{x}')
+for x in ['estilo.css','selo.js','comentarios.js','favicon.svg']: shutil.copy(x,O)
+for x in glob.glob('redacao-*'):
+    shutil.copytree(x,f'{O}/{x}'); p=f'{O}/{x}/index.html'; h=open(p,encoding='utf-8').read(); open(p,'w',encoding='utf-8').write(h.replace('/*COM*/',' '+K['url'] if K else ''))
+shutil.copy('comentarios.json',O)
 def dt(s): a,m,d=s.split('-'); return f'{int(d)} de {M[int(m)-1]} de {a}'
 def hora(n): return f'<time datetime="{n["data"]}">{dt(n["data"])}</time>'
 SELO='<svg class="marca" viewBox="0 0 100 120" aria-hidden="true"><path fill="#fff" d="M0 0H100V120H0Z"/><path fill="none" stroke="#0B3D33" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 11" d="M0 0H100V120H0Z"/><path fill="#F5B82E" d="M12 12H88V108H12Z"/><text x="50" y="91" text-anchor="middle" font-family="Gloock,Georgia,serif" font-size="92" fill="#062820">S</text></svg>'
 LUPA='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>'
 usados=[t for t in C if any(n['tema']==t for n in N)]
-def pag(r,tit,desc,url,img,corpo,ld,tipo,cls=''):
+def pag(r,tit,desc,url,img,corpo,ld,tipo,cls='',com=False):
     return f'''<!DOCTYPE html>
 <html lang="pt">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="{CSP}"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="{CSP}{"; connect-src "+K["url"] if com else ""}"><meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{e(tit)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
@@ -45,7 +49,7 @@ def pag(r,tit,desc,url,img,corpo,ld,tipo,cls=''):
 <link rel="preload" href="{r}fonts/gloock-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}estilo.css">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace('</','<\\/')}</script>
-<script src="{r}selo.js" defer></script>
+<script src="{r}selo.js" defer></script>{f"""<script src="{r}comentarios.js" defer></script>""" if com else ""}
 </head>
 <body class="{cls}">
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
@@ -78,9 +82,10 @@ for i,n in enumerate(T):
     c=f'''<article class="art"><header class="{C[n['tema']]}"><div><p class="tema">{n['tema']}</p><h1>{e(n['titulo'])}</h1><p class="entrada">{e(n['resumo'])}</p><p class="meta">Revista Selo, {hora(n)}</p></div><figure>{img('../',n,n['alt'],False)}</figure></header>
 <div class="leitura{'' if n['numeros'] else ' so'}">{nums}<div class="corpo">{''.join(f'<p>{e(p)}</p>' for p in n['corpo'])}
 <div class="partilha"><span>Partilhar</span><a href="https://wa.me/?text={t}%20{q}">WhatsApp</a><a href="https://www.facebook.com/sharer/sharer.php?u={q}">Facebook</a><a href="https://www.linkedin.com/sharing/share-offsite/?url={q}">LinkedIn</a><button type="button" data-copiar="{u}">Copiar link</button></div></div></div></article>
+{f'''<section class="comentarios" id="comentarios" aria-labelledby="h-com" data-url="{e(K['url'])}" data-chave="{e(K['chave'])}" data-slug="{n['slug']}" hidden></section>''' if K else ''}
 <section class="todas mais"><header><h2>Leia também</h2></header><div class="grelha tres">{''.join(peca('../',x) for x in o)}</div></section>'''
     ld={'@context':'https://schema.org','@type':'NewsArticle','headline':n['titulo'],'description':n['resumo'],'datePublished':n['publicado'],'image':[f"{U}img/{n['foto']}.jpg"],'articleSection':n['tema'],'inLanguage':'pt','mainEntityOfPage':u,'author':{'@type':'Organization','name':'Revista Selo','url':U},'publisher':org}
-    w(f"noticias/{n['slug']}.html",pag('../',n['titulo']+' | Revista Selo',n['resumo'],u,n['foto'],c,ld,'article'))
+    w(f"noticias/{n['slug']}.html",pag('../',n['titulo']+' | Revista Selo',n['resumo'],u,n['foto'],c,ld,'article',com=bool(K)))
 w('404.html',pag('/','Página não encontrada | Revista Selo','Esta página não existe.',U+'404.html',N[0]['foto'],'<section class="sobre"><h1>Esta página não existe.</h1><div><p>O endereço pode ter mudado.</p><p class="botoes"><a class="bt" href="/">Ver as últimas notícias</a></p></div></section>',{'@context':'https://schema.org',**org},'website').replace('<title>','<meta name="robots" content="noindex"><title>'))
 w('robots.txt',f'User-agent: *\nAllow: /\n\nSitemap: {U}sitemap.xml\n')
 w('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+f'<url><loc>{U}</loc></url>\n'+''.join(f"<url><loc>{U}noticias/{n['slug']}.html</loc><lastmod>{n['data']}</lastmod></url>\n" for n in T)+'</urlset>\n')
