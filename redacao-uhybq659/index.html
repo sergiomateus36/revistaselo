@@ -37,9 +37,11 @@
 </section>
 
 <section id="v-lista" hidden>
-<div class="cab"><h1>Notícias</h1><span class="esp"></span><button id="ir-com" type="button" hidden>Comentários</button><button id="criar-nova" class="pri" type="button">Nova notícia</button></div>
+<div class="cab"><h1>Notícias</h1><span class="esp"></span><button id="ir-an" type="button">Publicidade</button><button id="ir-com" type="button" hidden>Comentários</button><button id="criar-nova" class="pri" type="button">Nova notícia</button></div>
+<div class="acoes" role="group" aria-label="Estado das notícias"><button type="button" data-e="fora" aria-pressed="true">No site</button><button type="button" data-e="marcada" aria-pressed="false">Agendadas</button><button type="button" data-e="rascunho" aria-pressed="false">Rascunhos</button></div>
+<p id="nota-ag" hidden>As horas são de Luanda. Cancelar aqui só trava o site. Os posts das redes cancelam-se no <a href="https://business.facebook.com/latest/posts/scheduled_posts" target="_blank" rel="noopener noreferrer">Meta Business Suite</a> e no <a href="https://www.linkedin.com/company/100844267/admin/page-posts/published/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
 <label class="proc">Procurar<input id="proc" type="search"></label>
-<ul id="lista"></ul><p id="vazio" hidden>Nenhuma notícia com essas palavras.</p>
+<ul id="lista"></ul><p id="vazio" hidden>Não há notícias aqui.</p>
 </section>
 
 <section id="v-editar" hidden>
@@ -53,6 +55,7 @@
 <label>Resumo<textarea id="resumo" rows="2" maxlength="180" required></textarea><small data-conta="resumo"></small></label>
 <label>Texto<textarea id="corpo" rows="18" required></textarea><small>Deixe uma linha em branco entre parágrafos. Para um subtítulo, comece a linha com ## e um espaço.</small></label>
 <label>O que se vê na fotografia<input id="alt" maxlength="140" required><small>Para quem usa leitor de ecrã. Não aparece na página.</small></label>
+<div class="dois"><label>Quando sai no site<select id="quando"><option value="ja">Assim que publicar</option><option value="marcar">Marcar dia e hora</option></select></label><label id="l-hora" hidden>Dia e hora de Luanda<input id="hora" type="datetime-local"></label></div>
 <details><summary>Mais opções</summary>
 <label>Palavra curta na capa<input id="curto" maxlength="14"><small>Sem ela, aparece o tema.</small></label>
 <label>Parte da fotografia a mostrar<select id="foco"><option value="pc">Centro</option><option value="pl">Esquerda</option><option value="pr">Direita</option></select></label>
@@ -62,6 +65,35 @@
 <div class="acoes"><button class="pri" id="publicar" value="publicada">Publicar</button><button id="rascunho" value="rascunho">Guardar rascunho</button><span class="esp"></span><button id="apagar" type="button" class="per" hidden>Apagar</button></div>
 <div id="conf-apagar" class="caixa" hidden><p>Apagar esta notícia do site? O link deixa de funcionar.</p><button id="apagar-sim" type="button" class="per">Apagar notícia</button> <button id="apagar-nao" type="button">Manter</button></div>
 </div></form>
+</section>
+
+<section id="v-an" hidden>
+<button id="an-voltar" class="lig" type="button">Voltar às notícias</button>
+<div class="cab"><h1>Publicidade</h1><span class="esp"></span><button id="an-nova" class="pri" type="button">Nova campanha</button></div>
+<div class="acoes" role="group" aria-label="Partes da publicidade"><button type="button" data-a="campanhas" aria-pressed="true">Campanhas</button><button type="button" data-a="pedidos" aria-pressed="false">Pedidos</button><button type="button" data-a="google" aria-pressed="false">Google</button></div>
+<div id="a-campanhas"><p>Com várias campanhas no mesmo espaço, o site mostra uma a cada visita. Assim, todas aparecem.</p><p id="an-num"></p><ul id="an-lista"></ul><p id="an-vazio" hidden>Ainda não há campanhas. Os espaços mostram um convite para anunciar na Selo.</p></div>
+<form id="f-an" class="estreito" hidden>
+<h2 id="an-tit">Nova campanha</h2>
+<p>Este ficheiro é público. Não escreva aqui preços, telefones nem dados de pagamento do cliente.</p>
+<label>Anunciante<input id="an-nome" maxlength="60" required></label>
+<img id="an-ver" alt="" hidden>
+<label class="bot">Escolher imagem<input id="an-foto" type="file" accept="image/*"></label><p><small>Ideal: 1200 x 400 píxeis, em JPG ou PNG. Os GIF ficam parados.</small></p>
+<label>O que diz a imagem<input id="an-texto" maxlength="140" required><small>Para quem usa leitor de ecrã.</small></label>
+<label>Para onde vai quem tocar no anúncio<input id="an-link" type="url" maxlength="500" placeholder="https://" required></label>
+<fieldset><legend>Onde aparece</legend><label class="cx"><input type="checkbox" name="pos" value="inicio"> Página inicial, a seguir aos destaques</label><label class="cx"><input type="checkbox" name="pos" value="artigo"> No meio das matérias</label><label class="cx"><input type="checkbox" name="pos" value="fim"> No fim das matérias e da página inicial</label></fieldset>
+<div class="dois"><label>Primeiro dia<input id="an-de" type="date" required></label><label>Último dia<input id="an-ate" type="date" required></label></div>
+<div class="acoes"><button class="pri">Guardar campanha</button><button id="an-sair" type="button">Voltar sem guardar</button></div></form>
+<div id="a-pedidos" hidden><p id="ped-entrar" hidden>Os pedidos têm dados pessoais e estão guardados à parte. Entre primeiro com o utilizador de moderação. <button id="ped-ir" type="button">Entrar</button></p><ul id="ped-lista"></ul><p id="ped-vazio" hidden>Ainda não há pedidos.</p></div>
+<form id="a-google" class="estreito" hidden>
+<h2>Anúncios do Google (AdSense)</h2>
+<ol><li>Crie a conta em <a href="https://adsense.google.com/start/" target="_blank" rel="noopener noreferrer">adsense.google.com</a>, com o site revistaselo.com. O Google pede morada e dados para pagamento, que só você deve escrever lá.</li><li>Cole aqui o código de editor, que começa por ca-pub-, e guarde. O site fica pronto para o Google o rever.</li><li>Quando o Google aprovar, crie três blocos de anúncio, cole os números e ligue.</li></ol>
+<label>Código de editor<input id="g-ed" placeholder="ca-pub-0000000000000000" maxlength="24" autocomplete="off"></label>
+<label>Número do bloco da página inicial<input id="g-inicio" inputmode="numeric" maxlength="14" autocomplete="off"></label>
+<label>Número do bloco do meio das matérias<input id="g-artigo" inputmode="numeric" maxlength="14" autocomplete="off"></label>
+<label>Número do bloco do fim das matérias<input id="g-fim" inputmode="numeric" maxlength="14" autocomplete="off"></label>
+<label class="cx"><input id="g-ativo" type="checkbox"> Mostrar anúncios do Google nos espaços sem campanha</label>
+<p><small>Ligue só depois da aprovação. No AdSense, em "Privacidade e mensagens", ative o aviso de consentimento para visitantes da Europa.</small></p>
+<button class="pri">Guardar</button></form>
 </section>
 
 <section id="v-com" hidden>

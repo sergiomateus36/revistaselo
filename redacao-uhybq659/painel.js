@@ -12,7 +12,7 @@
   $('#tema').append(...TEMAS.map(t => new Option(t, t)));
 
   const avisa = (t, erro) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('erro', !!erro); a.hidden = !t; };
-  const mostra = v => { ['ligar', 'entrar', 'lista', 'editar', 'com'].forEach(x => $('#v-' + x).hidden = x !== v); $('#sair').hidden = !chave; scrollTo(0, 0); };
+  const mostra = v => { ['ligar', 'entrar', 'lista', 'editar', 'com', 'an'].forEach(x => $('#v-' + x).hidden = x !== v); $('#sair').hidden = !chave; scrollTo(0, 0); };
   const ler = () => { try { return JSON.parse(localStorage.getItem(GUARDA)); } catch { return null; } };
 
   // cifra: a chave só fica guardada depois de cifrada com a palavra-passe
@@ -71,27 +71,50 @@
   };
   const limpo = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const el = (t, p = {}, ...f) => { const x = Object.assign(document.createElement(t), p); x.append(...f); return x; };
+  const LUA = { timeZone: 'Africa/Luanda', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' };
+  const agora = () => new Date().toISOString().slice(0, 19) + 'Z', qual = n => n.estado !== 'publicada' ? 'rascunho' : n.publicado > agora() ? 'marcada' : 'fora';
+  const luanda = iso => new Date(Date.parse(iso) + 36e5).toISOString().slice(0, 16); // Luanda está sempre uma hora à frente de UTC
+  let aba = 'fora';
+  // muda só o estado ou a hora, sem abrir o editor
+  const mudar = async (n, novo, msg, fim) => { avisa('A guardar…'); await mexer(n); const { sha: _, ...x } = n; const sha = await gravar(msg + n.slug, [{ path: `conteudo/${n.slug}.json`, dados: texto(JSON.stringify({ ...x, ...novo }, null, 1) + '\n') }]); await listar(); avisa('Guardado. O site está a atualizar…'); esperar(sha, fim); };
+  const marcada = n => {
+    const li = el('li', { className: 'ag' }), faz = (t, fn, c) => { const b = el('button', { type: 'button', textContent: t, className: c || '' }); b.onclick = () => ocupa([...li.querySelectorAll('button')], fn); return b; };
+    const pede = (t, sim, fn) => { const b = faz(t, async () => b.replaceWith(faz(sim, fn, 'per')), 'per'); return b; };
+    li.append(el('div', {}, el('img', { src: '../img/' + n.foto + '.jpg', alt: '', loading: 'lazy' }), el('span', {}, el('b', { textContent: n.titulo }), `${n.tema}, sai ${new Date(n.publicado).toLocaleString('pt', LUA)}`)),
+      el('div', { className: 'acoes' }, faz('Editar ou mudar a hora', async () => abrir(n)), faz('Publicar agora', () => mudar(n, { publicado: agora(), data: luanda(agora()).slice(0, 10) }, 'Publicar já: ', 'Já está no site: ' + n.titulo)),
+        pede('Cancelar', 'Confirmar: passar a rascunho', () => mudar(n, { estado: 'rascunho' }, 'Cancelar agendamento: ', 'Agendamento cancelado. A matéria está em Rascunhos.')),
+        pede('Apagar', 'Confirmar: apagar de vez', async () => { avisa('A apagar…'); await mexer(n); await gravar('Apagar: ' + n.slug, [{ path: `conteudo/${n.slug}.json`, apagar: true }]); await listar(); avisa('Matéria apagada. Não vai sair no site.'); })));
+    return li;
+  };
   const desenhar = () => {
-    const p = limpo($('#proc').value), v = noticias.filter(n => limpo(n.titulo + ' ' + n.tema).includes(p));
-    $('#lista').replaceChildren(...v.map(n => el('li', {}, el('button', { type: 'button', onclick: () => abrir(n) },
+    const p = limpo($('#proc').value), v = noticias.filter(n => qual(n) === aba && limpo(n.titulo + ' ' + n.tema).includes(p));
+    if (aba === 'marcada') v.reverse();
+    const nomes = { fora: 'No site', marcada: 'Agendadas', rascunho: 'Rascunhos' };
+    $$('[data-e]').forEach(b => { b.textContent = `${nomes[b.dataset.e]} (${noticias.filter(n => qual(n) === b.dataset.e).length})`; b.setAttribute('aria-pressed', b.dataset.e === aba); });
+    $('#nota-ag').hidden = aba !== 'marcada';
+    $('#lista').replaceChildren(...v.map(n => aba === 'marcada' ? marcada(n) : el('li', {}, el('button', { type: 'button', onclick: () => abrir(n) },
       el('img', { src: '../img/' + n.foto + '.jpg', alt: '', loading: 'lazy' }),
-      el('span', {}, el('b', { textContent: n.titulo }), n.estado === 'publicada' ? '' : el('span', { className: 'ras', textContent: 'Rascunho, ' }), `${n.tema}, ${n.data.split('-').reverse().join('/')}`)))));
+      el('span', {}, el('b', { textContent: n.titulo }), `${n.tema}, ${n.data.split('-').reverse().join('/')}`)))));
     $('#vazio').hidden = v.length > 0;
   };
   $('#proc').oninput = desenhar;
+  $$('[data-e]').forEach(b => b.onclick = () => { aba = b.dataset.e; desenhar(); });
   $('#criar-nova').onclick = () => abrir(null);
   $('#voltar').onclick = () => { avisa(''); mostra('lista'); };
 
   // editor
   const contar = () => $$('[data-conta]').forEach(s => { const c = $('#' + s.dataset.conta); s.textContent = `${c.value.length} de ${c.maxLength} caracteres`; });
   $('#f-not').addEventListener('input', contar);
+  const verHora = () => { const m = $('#quando').value === 'marcar'; $('#l-hora').hidden = !m; $('#hora').required = m; $('#publicar').textContent = m ? 'Agendar' : 'Publicar'; };
+  $('#quando').onchange = verHora;
   const abrir = n => {
     atual = n; novaFoto = null; $('#f-not').reset(); avisa(''); $('#conf-apagar').hidden = true;
     $('#ed-tit').textContent = n ? 'Editar notícia' : 'Nova notícia'; $('#apagar').hidden = !n;
     const h = new Date(); $('#data').value = n ? n.data : new Date(h - h.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     if (n) { ['titulo', 'tema', 'resumo', 'alt', 'curto', 'fonte', 'fontes', 'credito'].forEach(k => $('#' + k).value = n[k] || ''); $('#foco').value = n.foco || 'pc'; $('#corpo').value = (n.corpo || []).join('\n\n'); $('#numeros').value = (n.numeros || []).map(x => x.join(' | ')).join('\n'); }
     $('#ver').hidden = !n; if (n) $('#ver').src = '../img/' + n.foto + '.jpg'; else $('#ver').removeAttribute('src');
-    $('#rascunho').textContent = n && n.estado === 'publicada' ? 'Tirar do site e guardar' : 'Guardar rascunho'; contar(); mostra('editar');
+    const m = n && qual(n) === 'marcada'; $('#quando').value = m ? 'marcar' : 'ja'; $('#hora').value = m ? luanda(n.publicado) : ''; verHora();
+    $('#rascunho').textContent = m ? 'Cancelar agendamento e guardar' : n && n.estado === 'publicada' ? 'Tirar do site e guardar' : 'Guardar rascunho'; contar(); mostra('editar');
   };
   // redesenhar a fotografia reduz o peso e retira a localização e outros dados da câmara
   $('#foto').onchange = async ev => {
@@ -129,19 +152,22 @@
       const v = k => $('#' + k).value.trim();
       const numeros = v('numeros').split('\n').map(l => l.split('|').map(x => x.trim())).filter(x => x[0]);
       if (numeros.length > 3 || numeros.some(x => x.length !== 2 || !x[1])) throw new Error('Nos números em destaque, escreva até 3 linhas no formato: 30% | taxa máxima do imposto');
-      avisa(estado === 'publicada' ? 'A publicar…' : 'A guardar…');
+      const marca = estado === 'publicada' && v('quando') === 'marcar', saida = marca ? new Date(v('hora') + ':00Z').getTime() - 36e5 : 0;
+      if (marca && !(saida > Date.now() + 12e4)) throw new Error('Escolha um dia e uma hora pelo menos 2 minutos à frente. A hora é a de Luanda.');
+      avisa(marca ? 'A agendar…' : estado === 'publicada' ? 'A publicar…' : 'A guardar…');
       let slug = atual && atual.slug;
       if (!slug) { const s = limpo(v('titulo')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70).replace(/-$/, '').padEnd(3, '0'); slug = s; for (let i = 2; noticias.some(n => n.slug === slug); i++) slug = s + '-' + i; }
       await mexer(atual);
       if (!atual) { try { await gh('contents/conteudo/' + slug + '.json?ref=main'); slug += '-' + Date.now().toString(36); } catch (e) { if (e.estado !== 404) throw e; } }
       const foto = novaFoto ? slug + '-' + Date.now().toString(36) : atual.foto;
       const { sha: _, ...antes } = atual || {};
-      const n = { ...antes, slug, tema: v('tema'), titulo: v('titulo'), data: v('data'), foto, alt: v('alt'), resumo: v('resumo'), corpo: v('corpo').replace(/^(##\s.*)$/gm, '\n$1\n').split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean), fonte: v('fonte'), fontes: v('fontes'), credito: v('credito'), curto: v('curto'), foco: v('foco'), numeros, estado, publicado: atual && atual.estado === 'publicada' ? atual.publicado : new Date().toISOString().slice(0, 19) + 'Z' };
+      const n = { ...antes, slug, tema: v('tema'), titulo: v('titulo'), data: marca ? v('hora').slice(0, 10) : v('data'), foto, alt: v('alt'), resumo: v('resumo'), corpo: v('corpo').replace(/^(##\s.*)$/gm, '\n$1\n').split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean), fonte: v('fonte'), fontes: v('fontes'), credito: v('credito'), curto: v('curto'), foco: v('foco'), numeros, estado, publicado: marca ? new Date(saida).toISOString().slice(0, 19) + 'Z' : atual && qual(atual) === 'fora' ? atual.publicado : agora() };
       const m = [{ path: `conteudo/${slug}.json`, dados: texto(JSON.stringify(n, null, 1) + '\n') }];
       if (novaFoto) m.push({ path: `img/${foto}.jpg`, dados: novaFoto });
-      const estava = atual && atual.estado === 'publicada';
-      const sha = await gravar((estado === 'publicada' ? 'Publicar: ' : 'Rascunho: ') + slug, m); novaFoto = null;
-      await listar();
+      const estava = atual && qual(atual) === 'fora';
+      const sha = await gravar((marca ? 'Agendar: ' : estado === 'publicada' ? 'Publicar: ' : 'Rascunho: ') + slug, m); novaFoto = null;
+      aba = qual(n); await listar();
+      if (marca) return avisa('Agendado. Sai ' + new Date(saida).toLocaleString('pt', LUA) + ', hora de Luanda.');
       if (estado === 'publicada' || estava) { avisa('Guardado. O site está a atualizar, costuma demorar um a dois minutos…'); esperar(sha, estado === 'publicada' ? 'Já está no site: ' + n.titulo : 'A notícia saiu do site e ficou em rascunho.'); } else avisa('Rascunho guardado.');
     });
   };
@@ -172,7 +198,7 @@
     const l = await sb('/rest/v1/rpc/mod_subscritores', {}), at = l.filter(s => s.estado === 'ativo');
     $('#com-lista').textContent = ''; $('#com-vazio').hidden = $('#com-mais').hidden = true; $('#sub').hidden = false;
     $('#sub-total').textContent = at.length === 1 ? '1 subscritor ativo.' : `${at.length} subscritores ativos.`; $('#sub-csv').hidden = !at.length;
-    $('#sub-csv').onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeffemail;data;cancelar\n' + at.map(s => `${s.email};${s.criado.slice(0, 10)};https://revistaselo.com/cancelar.html#${s.codigo}`).join('\n')], { type: 'text/csv' })), download: 'subscritores-selo.csv' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
+    $('#sub-csv').onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeffemail;data;cancelar\n' + at.map(s => `${/^[=+\-@]/.test(s.email) ? "'" : ''}${s.email};${s.criado.slice(0, 10)};https://revistaselo.com/cancelar.html#${s.codigo}`).join('\n')], { type: 'text/csv' })), download: 'subscritores-selo.csv' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
     $('#sub-lista').replaceChildren(...l.map(s => { const li = el('li', { className: 'com' }), ap = el('button', { type: 'button', className: 'per', textContent: 'Apagar' }); let certo = false; ap.onclick = () => { if (!certo) { certo = true; ap.textContent = 'Confirmar: apagar de vez'; return; } ocupa([ap], async () => { await sb('/rest/v1/rpc/mod_apagar_subscritor', { p_id: s.id }); avisa('Subscritor apagado.'); await verSub(); }); }; li.append(el('p', {}, el('b', { textContent: s.email }), el('span', { textContent: new Date(s.criado).toLocaleDateString('pt') + (s.estado === 'saiu' ? ', cancelou' : '') })), ap); return li; }));
   };
   const linha = c => {
@@ -195,7 +221,72 @@
     avisa(''); const r = await sb('/auth/v1/token?grant_type=password', { email: $('#com-mail').value.trim(), password: $('#com-passe').value }); $('#com-passe').value = ''; sessao = r.access_token; abrirCom();
     try { await verCom(true); } catch (e) { sessao = ''; abrirCom(); throw e; }
   }); };
-  $('#sair').addEventListener('click', () => { sessao = ''; $('#com-lista').textContent = ''; $('#sub-lista').textContent = ''; $('#sub').hidden = true; });
+  // publicidade: campanhas e Google ficam em anuncios.json; pedidos e números ficam na base de dados
+  let pub = null, pubSha = '', camp = null, fotoAn = null, urlAn = '';
+  const lerPub = async () => { const r = await gh('contents/anuncios.json?ref=main'); pubSha = r.sha; pub = JSON.parse(new TextDecoder().decode(d64(r.content))); pub.campanhas = pub.campanhas || []; pub.google = pub.google || { ativo: false, editor: '', blocos: {} }; };
+  const gravarPub = async (msg, fim, mais = []) => {
+    if ((await gh('contents/anuncios.json?ref=main')).sha !== pubSha) throw new Error('A publicidade foi alterada noutro aparelho. Volte às notícias e entre de novo.');
+    const sha = await gravar(msg, [{ path: 'anuncios.json', dados: texto(JSON.stringify(pub, null, 1) + '\n') }, ...mais]); await lerPub(); avisa('Guardado. O site está a atualizar…'); esperar(sha, fim);
+  };
+  const SITIOS = { inicio: 'página inicial', artigo: 'meio das matérias', fim: 'fim das matérias' }, dia = d => d.split('-').reverse().join('/');
+  const parte = a => { ['campanhas', 'pedidos', 'google'].forEach(x => $('#a-' + x).hidden = x !== a); $('#f-an').hidden = true; $$('[data-a]').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a)); };
+  const verCamp = async () => {
+    parte('campanhas'); const h = luanda(agora()).slice(0, 10); let num = null;
+    $('#an-num').textContent = '';
+    if (sessao) try { num = await sb('/rest/v1/rpc/mod_anuncio_numeros', {}); } catch {} if (!num && pub.campanhas.length) $('#an-num').textContent = 'Para ver quantas pessoas viram e abriram cada anúncio, entre primeiro em Comentários.';
+    $('#an-vazio').hidden = pub.campanhas.length > 0;
+    $('#an-lista').replaceChildren(...pub.campanhas.slice().reverse().map(c => {
+      const li = el('li', { className: 'ag' }), faz = (t, fn, k) => { const b = el('button', { type: 'button', textContent: t, className: k || '' }); b.onclick = () => ocupa([...li.querySelectorAll('button')], fn); return b; };
+      const est = c.estado !== 'ativa' ? 'Parada' : c.fim < h ? 'Terminada' : c.inicio > h ? 'Por começar' : 'No ar', n = num && (num[c.id] || { vistas: 0, cliques: 0 });
+      const ap = faz('Apagar', async () => ap.replaceWith(faz('Confirmar: apagar de vez', async () => { pub.campanhas = pub.campanhas.filter(x => x.id !== c.id); await gravarPub('Publicidade: apagar ' + c.id, 'A campanha já não está no site.', [{ path: `img/${c.imagem}.jpg`, apagar: true }]); await verCamp(); }, 'per')), 'per');
+      li.append(el('div', {}, el('img', { src: '../img/' + c.imagem + '.jpg', alt: '', loading: 'lazy' }), el('span', {}, el('b', { textContent: c.anunciante }), ` ${est}, de ${dia(c.inicio)} a ${dia(c.fim)}, ${c.posicoes.map(p => SITIOS[p]).join(' e ')}`, n ? el('p', { textContent: `${n.vistas} pessoas viram, ${n.cliques} abriram` }) : '')),
+        el('div', { className: 'acoes' }, faz('Editar', async () => abrirCamp(c)), faz(c.estado === 'ativa' ? 'Parar' : 'Voltar a mostrar', async () => { c.estado = c.estado === 'ativa' ? 'parada' : 'ativa'; await gravarPub('Publicidade: ' + c.estado + ' ' + c.id, c.estado === 'ativa' ? 'A campanha voltou ao site.' : 'A campanha parou.'); await verCamp(); }), ap));
+      return li;
+    }));
+  };
+  const abrirCamp = c => {
+    camp = c; fotoAn = null; $('#f-an').reset(); parte('campanhas'); $('#a-campanhas').hidden = true; $('#f-an').hidden = false; $('#an-tit').textContent = c ? 'Editar campanha' : 'Nova campanha';
+    $('#an-ver').hidden = !c; if (c) $('#an-ver').src = '../img/' + c.imagem + '.jpg'; else $('#an-ver').removeAttribute('src');
+    $('#an-de').value = c ? c.inicio : luanda(agora()).slice(0, 10); if (c) { $('#an-nome').value = c.anunciante; $('#an-texto').value = c.texto; $('#an-link').value = c.link; $('#an-ate').value = c.fim; }
+    $$('[name=pos]').forEach(x => x.checked = c ? c.posicoes.includes(x.value) : true); scrollTo(0, 0);
+  };
+  $('#an-foto').onchange = async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    try {
+      const im = await createImageBitmap(f), k = Math.min(1, 1600 / im.width, 1600 / im.height), c = el('canvas', { width: Math.round(im.width * k), height: Math.round(im.height * k) }), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); fotoAn = new Uint8Array(await b.arrayBuffer()); URL.revokeObjectURL(urlAn); $('#an-ver').src = urlAn = URL.createObjectURL(b); $('#an-ver').hidden = false; avisa(im.width < 700 ? 'A imagem é pequena e pode ficar desfocada.' : '');
+    } catch { fotoAn = null; avisa('Não foi possível abrir esta imagem. Use JPG ou PNG.', true); }
+  };
+  $('#f-an').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-an button'), async () => {
+    const v = k => $('#an-' + k).value.trim(), posicoes = $$('[name=pos]:checked').map(x => x.value); let link;
+    if (!fotoAn && !camp) throw new Error('Falta a imagem do anúncio.'); if (!posicoes.length) throw new Error('Escolha pelo menos um sítio onde o anúncio aparece.'); if (v('ate') < v('de')) throw new Error('O último dia não pode ser antes do primeiro.');
+    try { link = new URL(v('link')); } catch {} if (!link || link.protocol !== 'https:') throw new Error('A ligação tem de ser completa e começar por https://');
+    avisa('A guardar…'); const t = Date.now().toString(36), id = camp ? camp.id : (limpo(v('nome')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'anuncio') + '-' + t, imagem = fotoAn ? 'an-' + id + '-' + t : camp.imagem;
+    const c = { id, anunciante: v('nome'), texto: v('texto'), imagem, link: link.href, posicoes, inicio: v('de'), fim: v('ate'), estado: camp ? camp.estado : 'ativa' }, mais = fotoAn ? [{ path: `img/${imagem}.jpg`, dados: fotoAn }] : [];
+    if (camp && fotoAn) mais.push({ path: `img/${camp.imagem}.jpg`, apagar: true });
+    pub.campanhas = camp ? pub.campanhas.map(x => x.id === id ? c : x) : [...pub.campanhas, c];
+    try { await gravarPub('Publicidade: ' + id, 'A campanha já está guardada no site.', mais); } catch (e) { await lerPub().catch(() => {}); throw e; } await verCamp();
+  }); };
+  const verPed = async () => {
+    parte('pedidos'); $('#ped-lista').textContent = ''; $('#ped-vazio').hidden = true; $('#ped-entrar').hidden = !!sessao; if (!sessao) return;
+    const l = await sb('/rest/v1/rpc/mod_pedidos', {}); $('#ped-vazio').hidden = l.length > 0;
+    $('#ped-lista').replaceChildren(...l.map(p => {
+      const li = el('li', { className: 'com' }), faz = (t, acao, k) => { const b = el('button', { type: 'button', textContent: t, className: k || '' }); b.onclick = () => ocupa([b], async () => { await sb('/rest/v1/rpc/mod_pedido', { p_id: p.id, p_acao: acao }); avisa(acao === 'apagar' ? 'Pedido apagado.' : 'Guardado.'); await verPed(); }); return b; };
+      const ap = el('button', { type: 'button', textContent: 'Apagar', className: 'per' }); ap.onclick = () => ap.replaceWith(faz('Confirmar: apagar de vez', 'apagar', 'per'));
+      li.append(el('p', {}, el('b', { textContent: p.empresa }), el('span', { textContent: `${p.nome}, ${new Date(p.criado).toLocaleString('pt')}${p.estado === 'novo' ? '' : ', tratado'}` })), el('p', { className: 'txt', textContent: p.mensagem }), el('p', {}, el('a', { href: 'mailto:' + p.email, textContent: p.email }), p.telefone ? ', ' + p.telefone : ''), el('div', { className: 'acoes' }, p.estado === 'novo' ? faz('Marcar como tratado', 'tratado') : faz('Voltar a novo', 'novo'), ap)); return li;
+    }));
+  };
+  const verGoogle = () => { parte('google'); const g = pub.google, b = g.blocos || {}; $('#g-ed').value = g.editor || ''; ['inicio', 'artigo', 'fim'].forEach(k => $('#g-' + k).value = b[k] || ''); $('#g-ativo').checked = !!g.ativo; };
+  $('#a-google').onsubmit = ev => { ev.preventDefault(); ocupa($$('#a-google button'), async () => {
+    const v = k => $('#g-' + k).value.trim(), blocos = { inicio: v('inicio'), artigo: v('artigo'), fim: v('fim') }, ativo = $('#g-ativo').checked; let editor = v('ed'); if (/^pub-\d{16}$/.test(editor)) editor = 'ca-' + editor;
+    if (editor && !/^ca-pub-\d{16}$/.test(editor)) throw new Error('O código de editor tem o formato ca-pub- e 16 algarismos.'); if (Object.values(blocos).some(x => x && !/^\d{6,14}$/.test(x))) throw new Error('O número de um bloco só tem algarismos.');
+    if (ativo && (!editor || !Object.values(blocos).some(Boolean))) throw new Error('Para ligar os anúncios, falta o código de editor ou o número de um bloco.');
+    avisa('A guardar…'); pub.google = { ativo, editor, blocos }; await gravarPub('Publicidade: Google', ativo ? 'Os anúncios do Google estão ligados.' : 'Guardado. O site está pronto para a revisão do Google.'); verGoogle();
+  }); };
+  $('#ir-an').onclick = () => ocupa([$('#ir-an')], async () => { avisa('A carregar…'); await lerPub(); avisa(''); mostra('an'); await verCamp(); });
+  $('#an-voltar').onclick = () => { avisa(''); mostra('lista'); }; $('#an-nova').onclick = () => { avisa(''); abrirCamp(null); }; $('#an-sair').onclick = () => { avisa(''); ocupa([], verCamp); }; $('#ped-ir').onclick = () => { avisa(''); abrirCom(); };
+  $$('[data-a]').forEach(b => b.onclick = () => { avisa(''); ocupa($$('[data-a]'), async () => ({ campanhas: verCamp, pedidos: verPed, google: verGoogle })[b.dataset.a]()); });
+  $('#sair').addEventListener('click', () => { pub = null; $('#ped-lista').textContent = ''; $('#an-lista').textContent = ''; sessao = ''; $('#com-lista').textContent = ''; $('#sub-lista').textContent = ''; $('#sub').hidden = true; });
 
   bloquear();
 })();
