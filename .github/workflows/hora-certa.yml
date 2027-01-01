@@ -38,7 +38,7 @@ jobs:
           fim = t() + 5.5 * 3600
           for h in sorted(x for x in horas if t() < x <= fim):
               print('A esperar até', datetime.fromtimestamp(h, timezone.utc), flush=True)
-              while t() < h + 1: time.sleep(min(30, max(0.5, h + 1 - t())))
+              while t() < h - 120: time.sleep(min(30, max(0.5, h - 120 - t())))  # o site demora uns 2 minutos a ficar no ar
               # Pede a publicação, confirma que o site mudou e, se falhar, volta a tentar (até 4 vezes).
               subprocess.run(['python3', 'build.py'], check=True)
               certa = int(open('_site/versao.txt', encoding='utf-8').read().split()[-1])  # número de notícias que devem estar no ar
