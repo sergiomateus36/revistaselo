@@ -12,7 +12,7 @@
   $('#tema').append(...TEMAS.map(t => new Option(t, t)));
 
   const avisa = (t, erro) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('erro', !!erro); a.hidden = !t; };
-  const mostra = v => { ['ligar', 'entrar', 'lista', 'editar', 'com', 'an'].forEach(x => $('#v-' + x).hidden = x !== v); $('#sair').hidden = !chave; scrollTo(0, 0); };
+  const mostra = v => { ['ligar', 'entrar', 'lista', 'editar', 'com', 'an'].forEach(x => $('#v-' + x).hidden = x !== v); $('#sair').hidden = $('#menu').hidden = !chave; [['not', ['lista', 'editar']], ['an', ['an']], ['com', ['com']]].forEach(([b, vs]) => { const x = $('#ir-' + b); if (vs.includes(v)) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); scrollTo(0, 0); };
   const ler = () => { try { return JSON.parse(localStorage.getItem(GUARDA)); } catch { return null; } };
 
   // cifra: a chave só fica guardada depois de cifrada com a palavra-passe
@@ -100,20 +100,22 @@
   $('#proc').oninput = desenhar;
   $$('[data-e]').forEach(b => b.onclick = () => { aba = b.dataset.e; desenhar(); });
   $('#criar-nova').onclick = () => abrir(null);
+  $('#ir-not').onclick = () => { avisa(''); mostra('lista'); };
   $('#voltar').onclick = () => { avisa(''); mostra('lista'); };
 
   // editor
   const contar = () => $$('[data-conta]').forEach(s => { const c = $('#' + s.dataset.conta); s.textContent = `${c.value.length} de ${c.maxLength} caracteres`; });
   $('#f-not').addEventListener('input', contar);
-  const verHora = () => { const m = $('#quando').value === 'marcar'; $('#l-hora').hidden = !m; $('#hora').required = m; $('#publicar').textContent = m ? 'Agendar' : 'Publicar'; };
-  $('#quando').onchange = verHora;
+  const saida = () => Date.parse($('#hora').value + ':00Z') - 36e5; // a hora escrita é a de Luanda
+  const verHora = () => { const f = saida() > Date.now() + 12e4; $('#publicar').textContent = f ? 'Agendar' : 'Publicar'; $('#n-hora').textContent = f ? 'Sai sozinha no site a esta hora de Luanda. Nas redes, marque a mesma hora.' : 'Hora de Luanda. Para agendar, escolha uma hora mais à frente.'; };
+  $('#hora').oninput = verHora;
   const abrir = n => {
     atual = n; novaFoto = null; $('#f-not').reset(); avisa(''); $('#conf-apagar').hidden = true;
     $('#ed-tit').textContent = n ? 'Editar notícia' : 'Nova notícia'; $('#apagar').hidden = !n;
-    const h = new Date(); $('#data').value = n ? n.data : new Date(h - h.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    $('#hora').value = luanda(n && n.estado === 'publicada' ? n.publicado : agora());
     if (n) { ['titulo', 'tema', 'resumo', 'alt', 'curto', 'fonte', 'fontes', 'credito'].forEach(k => $('#' + k).value = n[k] || ''); $('#foco').value = n.foco || 'pc'; $('#corpo').value = (n.corpo || []).join('\n\n'); $('#numeros').value = (n.numeros || []).map(x => x.join(' | ')).join('\n'); }
     $('#ver').hidden = !n; if (n) $('#ver').src = '../img/' + n.foto + '.jpg'; else $('#ver').removeAttribute('src');
-    const m = n && qual(n) === 'marcada'; $('#quando').value = m ? 'marcar' : 'ja'; $('#hora').value = m ? luanda(n.publicado) : ''; verHora();
+    const m = n && qual(n) === 'marcada'; verHora();
     $('#rascunho').textContent = m ? 'Cancelar agendamento e guardar' : n && n.estado === 'publicada' ? 'Tirar do site e guardar' : 'Guardar rascunho'; contar(); mostra('editar');
   };
   // redesenhar a fotografia reduz o peso e retira a localização e outros dados da câmara
@@ -152,8 +154,7 @@
       const v = k => $('#' + k).value.trim();
       const numeros = v('numeros').split('\n').map(l => l.split('|').map(x => x.trim())).filter(x => x[0]);
       if (numeros.length > 3 || numeros.some(x => x.length !== 2 || !x[1])) throw new Error('Nos números em destaque, escreva até 3 linhas no formato: 30% | taxa máxima do imposto');
-      const marca = estado === 'publicada' && v('quando') === 'marcar', saida = marca ? new Date(v('hora') + ':00Z').getTime() - 36e5 : 0;
-      if (marca && !(saida > Date.now() + 12e4)) throw new Error('Escolha um dia e uma hora pelo menos 2 minutos à frente. A hora é a de Luanda.');
+      const quando = saida(), marca = estado === 'publicada' && quando > Date.now() + 12e4, igual = atual && luanda(atual.publicado) === v('hora'); if (!quando) throw new Error('Escolha o dia e a hora em que a matéria sai.');
       avisa(marca ? 'A agendar…' : estado === 'publicada' ? 'A publicar…' : 'A guardar…');
       let slug = atual && atual.slug;
       if (!slug) { const s = limpo(v('titulo')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70).replace(/-$/, '').padEnd(3, '0'); slug = s; for (let i = 2; noticias.some(n => n.slug === slug); i++) slug = s + '-' + i; }
@@ -161,13 +162,13 @@
       if (!atual) { try { await gh('contents/conteudo/' + slug + '.json?ref=main'); slug += '-' + Date.now().toString(36); } catch (e) { if (e.estado !== 404) throw e; } }
       const foto = novaFoto ? slug + '-' + Date.now().toString(36) : atual.foto;
       const { sha: _, ...antes } = atual || {};
-      const n = { ...antes, slug, tema: v('tema'), titulo: v('titulo'), data: marca ? v('hora').slice(0, 10) : v('data'), foto, alt: v('alt'), resumo: v('resumo'), corpo: v('corpo').replace(/^(##\s.*)$/gm, '\n$1\n').split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean), fonte: v('fonte'), fontes: v('fontes'), credito: v('credito'), curto: v('curto'), foco: v('foco'), numeros, estado, publicado: marca ? new Date(saida).toISOString().slice(0, 19) + 'Z' : atual && qual(atual) === 'fora' ? atual.publicado : agora() };
+      const n = { ...antes, slug, tema: v('tema'), titulo: v('titulo'), data: v('hora').slice(0, 10), foto, alt: v('alt'), resumo: v('resumo'), corpo: v('corpo').replace(/^(##\s.*)$/gm, '\n$1\n').split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean), fonte: v('fonte'), fontes: v('fontes'), credito: v('credito'), curto: v('curto'), foco: v('foco'), numeros, estado, publicado: igual && qual(atual) !== 'rascunho' ? atual.publicado : marca || (atual && qual(atual) === 'fora') ? new Date(quando).toISOString().slice(0, 19) + 'Z' : agora() };
       const m = [{ path: `conteudo/${slug}.json`, dados: texto(JSON.stringify(n, null, 1) + '\n') }];
       if (novaFoto) m.push({ path: `img/${foto}.jpg`, dados: novaFoto });
       const estava = atual && qual(atual) === 'fora';
       const sha = await gravar((marca ? 'Agendar: ' : estado === 'publicada' ? 'Publicar: ' : 'Rascunho: ') + slug, m); novaFoto = null;
       aba = qual(n); await listar();
-      if (marca) return avisa('Agendado. Sai ' + new Date(saida).toLocaleString('pt', LUA) + ', hora de Luanda.');
+      if (marca) return avisa('Agendado. Sai ' + new Date(quando).toLocaleString('pt', LUA) + ', hora de Luanda.');
       if (estado === 'publicada' || estava) { avisa('Guardado. O site está a atualizar, costuma demorar um a dois minutos…'); esperar(sha, estado === 'publicada' ? 'Já está no site: ' + n.titulo : 'A notícia saiu do site e ficou em rascunho.'); } else avisa('Rascunho guardado.');
     });
   };

@@ -9,6 +9,7 @@
 </head>
 <body>
 <header class="barra"><img src="../favicon.svg" alt="" width="34" height="34"><strong>Redação</strong><span class="esp"></span><a href="../" target="_blank" rel="noopener">Ver site</a><button id="sair" type="button" hidden>Bloquear</button></header>
+<nav id="menu" aria-label="Partes da redação" hidden><button id="ir-not" type="button">Notícias</button><button id="ir-an" type="button">Publicidade</button><button id="ir-com" type="button" hidden>Comentários</button></nav>
 <main>
 <p id="aviso" role="status" hidden></p>
 
@@ -37,7 +38,7 @@
 </section>
 
 <section id="v-lista" hidden>
-<div class="cab"><h1>Notícias</h1><span class="esp"></span><button id="ir-an" type="button">Publicidade</button><button id="ir-com" type="button" hidden>Comentários</button><button id="criar-nova" class="pri" type="button">Nova notícia</button></div>
+<div class="cab"><h1>Notícias</h1><span class="esp"></span><button id="criar-nova" class="pri" type="button">Nova notícia</button></div>
 <div class="acoes" role="group" aria-label="Estado das notícias"><button type="button" data-e="fora" aria-pressed="true">No site</button><button type="button" data-e="marcada" aria-pressed="false">Agendadas</button><button type="button" data-e="rascunho" aria-pressed="false">Rascunhos</button></div>
 <p id="nota-ag" hidden>As horas são de Luanda. Cancelar aqui só trava o site. Os posts das redes cancelam-se no <a href="https://business.facebook.com/latest/posts/scheduled_posts" target="_blank" rel="noopener noreferrer">Meta Business Suite</a> e no <a href="https://www.linkedin.com/company/100844267/admin/page-posts/published/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
 <label class="proc">Procurar<input id="proc" type="search"></label>
@@ -51,11 +52,10 @@
 <div class="foto"><img id="ver" alt="" hidden><label class="bot">Escolher fotografia<input id="foto" type="file" accept="image/*"></label><small>Só fotografias suas ou de uso livre. Largura ideal: 1200 px ou mais.</small></div>
 <div class="campos">
 <label>Título<input id="titulo" maxlength="90" required><small data-conta="titulo"></small></label>
-<div class="dois"><label>Tema<select id="tema"></select></label><label>Data<input id="data" type="date" required></label></div>
+<div class="dois"><label>Tema<select id="tema"></select></label><label>Dia e hora em que sai<input id="hora" type="datetime-local" required><small id="n-hora"></small></label></div>
 <label>Resumo<textarea id="resumo" rows="2" maxlength="180" required></textarea><small data-conta="resumo"></small></label>
 <label>Texto<textarea id="corpo" rows="18" required></textarea><small>Deixe uma linha em branco entre parágrafos. Para um subtítulo, comece a linha com ## e um espaço.</small></label>
 <label>O que se vê na fotografia<input id="alt" maxlength="140" required><small>Para quem usa leitor de ecrã. Não aparece na página.</small></label>
-<div class="dois"><label>Quando sai no site<select id="quando"><option value="ja">Assim que publicar</option><option value="marcar">Marcar dia e hora</option></select></label><label id="l-hora" hidden>Dia e hora de Luanda<input id="hora" type="datetime-local"></label></div>
 <details><summary>Mais opções</summary>
 <label>Palavra curta na capa<input id="curto" maxlength="14"><small>Sem ela, aparece o tema.</small></label>
 <label>Parte da fotografia a mostrar<select id="foco"><option value="pc">Centro</option><option value="pl">Esquerda</option><option value="pr">Direita</option></select></label>
