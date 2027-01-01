@@ -7,7 +7,7 @@
     const cs = [...cx.querySelectorAll('[data-id]')].filter(a => a.dataset.de <= hoje && hoje <= a.dataset.ate), livres = cs.filter(a => !usadas.has(a.dataset.id)), lista = livres.length ? livres : cs;
     const a = lista[Math.floor(Math.random() * lista.length)], casa = cx.querySelector('.an-casa'), g = cx.querySelector('.adsbygoogle');
     cx.hidden = false;
-    if (!a) { if (g) { g.hidden = false; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {} } else if (casa) casa.hidden = false; else cx.hidden = true; if (!g) cx.querySelector('.an-t').hidden = true; return; }
+    if (!a) { if (g) { g.hidden = false; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {} } else if (casa) casa.hidden = false; else cx.hidden = true; return; }
     usadas.add(a.dataset.id); a.hidden = false;
     if (!cx.dataset.url) return;
     const conta = c => rpc(cx.dataset, 'contar_anuncio', { p_campanha: a.dataset.id, p_clique: c }).catch(() => {});

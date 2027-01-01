@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gera o site da Revista Selo em _site/ a partir de conteudo/*.json (ver README.md)."""
-import json, html, os, re, shutil, glob, unicodedata
+import json, html, hashlib, os, re, shutil, glob, unicodedata
 from email.utils import format_datetime
 from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
@@ -15,7 +15,8 @@ VER={'google':'','bing':''}  # códigos públicos de verificação (Search Conso
 INDEXNOW='7c1f0e5d9b3a4826a1d5c0f49e6b2378'  # chave pública do IndexNow, serve só para confirmar o domínio
 CSP="default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"
 e=html.escape
-AGORA=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')  # uma notícia com 'publicado' no futuro só sai a essa hora (UTC)
+AGORA=(datetime.now(timezone.utc)+timedelta(seconds=150)).strftime('%Y-%m-%dT%H:%M:%SZ')  # o site demora cerca de 2 minutos a ficar no ar: começa antes, para sair à mesma hora das redes
+#  # uma notícia com 'publicado' no futuro só sai a essa hora (UTC)
 K=json.load(open('comentarios.json',encoding='utf-8'))
 if not re.fullmatch(r'https://[a-z0-9]+\.supabase\.co',K.get('url','')) or not K.get('chave'): K=None
 # publicidade: anuncios.json é escrito pelo painel da redação
@@ -36,7 +37,7 @@ ED,GA,BL,CAMP=anuncios()
 # com os anúncios do Google ligados, estas páginas têm de aceitar código e imagens dos servidores de publicidade; as outras continuam fechadas
 CSPG="default-src 'none'; img-src https: data:; style-src 'self' 'unsafe-inline'; font-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; frame-src https:; connect-src https:; base-uri 'none'; form-action 'none'"
 def AN(r,pos):
-    cs=[c for c in CAMP if pos in (c.get('posicoes') or [])]; g=GA and BL.get(pos); casa=pos!='artigo'
+    cs=[c for c in CAMP if pos in (c.get('posicoes') or [])]; g=GA and BL.get(pos); casa=True
     if not (cs or g or casa): return ''
     return f'''<aside class="an" hidden aria-label="Publicidade"{f' data-url="{e(K["url"])}" data-chave="{e(K["chave"])}"' if K else ''}><p class="an-t">Publicidade</p>'''+''.join(f'''<a hidden data-id="{c['id']}" data-de="{c['inicio']}" data-ate="{c['fim']}" href="{e(c['link'])}" target="_blank" rel="sponsored noopener noreferrer"><img src="{r}img/{c['imagem']}.jpg" alt="{e(c.get('texto') or c.get('anunciante') or 'Anúncio')}" loading="lazy" width="{DIM(c['imagem'])[0]}" height="{DIM(c['imagem'])[1]}"></a>''' for c in cs)+(f'<ins hidden class="adsbygoogle" data-ad-client="{ED}" data-ad-slot="{BL[pos]}" data-ad-format="auto" data-full-width-responsive="true"></ins>' if g else '')+(f'<div class="an-casa" hidden><span><b>A sua marca pode estar aqui</b><span>Mostre o seu negócio a quem acompanha Angola.</span></span><a class="bt" href="{r}anuncie.html">Anunciar na Selo</a></div>' if casa else '')+'</aside>'
 def ler(p):
@@ -59,7 +60,7 @@ O='_site'; shutil.rmtree(O,ignore_errors=True); os.makedirs(O)
 for x in ('img','fonts'): shutil.copytree(x,f'{O}/{x}')
 for x in ['estilo.css','selo.js','comentarios.js','newsletter.js','anuncios.js','favicon.svg','icone-96.png','icone-180.png']: shutil.copy(x,O)
 for x in glob.glob('redacao-*'):
-    shutil.copytree(x,f'{O}/{x}'); p=f'{O}/{x}/index.html'; h=open(p,encoding='utf-8').read(); open(p,'w',encoding='utf-8').write(h.replace('/*COM*/',' '+K['url'] if K else ''))
+    shutil.copytree(x,f'{O}/{x}'); p=f'{O}/{x}/index.html'; h=open(p,encoding='utf-8').read(); open(p,'w',encoding='utf-8').write(re.sub(r'(painel\.(?:js|css))"',lambda m:f'{m[1]}?v={hashlib.sha256(open(x+"/"+m[1],"rb").read()).hexdigest()[:8]}"',h.replace('/*COM*/',' '+K['url'] if K else '')))
 shutil.copy('comentarios.json',O)
 def dt(s): a,m,d=s.split('-'); return f'{int(d)} de {M[int(m)-1]} de {a}'
 def hora(n): return f'<time datetime="{n["data"]}">{dt(n["data"])}</time>'
@@ -101,7 +102,7 @@ def pag(r,tit,desc,url,img,corpo,ld,tipo,cls='',com=False,og=None,alt='',extra='
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 <header class="topo"><a class="logo" href="{r or './'}" aria-label="Revista Selo, página inicial">{SELO}<span>Revista Selo</span></a>
 <nav aria-label="Temas">{''.join(f'<a href="{r}tema/{TS[t]}.html">{t}</a>' for t in usados)}</nav>
-<button class="lupa" type="button" aria-label="Pesquisar" aria-expanded="false" aria-controls="pesquisa">{LUPA}</button></header>
+<a class="anunciar" href="{r}anuncie.html">Anunciar</a><button class="lupa" type="button" aria-label="Pesquisar" aria-expanded="false" aria-controls="pesquisa">{LUPA}</button></header>
 <div id="pesquisa" class="pesquisa" hidden><label for="q">Pesquisar na Selo</label><input id="q" type="search" autocomplete="off" placeholder="Imposto, vistos, indústria…"><ul id="res" data-indice="{r}pesquisa.json" data-raiz="{r}"></ul><p id="nada" hidden>Não há notícias com essas palavras. Experimente outra.</p></div>
 <main id="conteudo">{corpo}</main>
 <footer class="rodape"><div><p class="lema">O Mundo, assunto a assunto.</p><p>Revista digital para angolanos, em Angola e na diáspora.</p></div>
