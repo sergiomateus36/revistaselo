@@ -54,6 +54,8 @@ def DIM(f):
 SELO='<svg class="marca" viewBox="0 0 100 120" aria-hidden="true"><path fill="#fff" d="M0 0H100V120H0Z"/><path fill="none" stroke="#0B3D33" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 11" d="M0 0H100V120H0Z"/><path fill="#F5B82E" d="M12 12H88V108H12Z"/><text x="50" y="91" text-anchor="middle" font-family="Gloock,Georgia,serif" font-size="92" fill="#062820">S</text></svg>'
 LUPA='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>'
 usados=[t for t in C if any(n['tema']==t for n in N)]
+import hashlib
+VS={x:hashlib.sha256(open(x,'rb').read()).hexdigest()[:8] for x in ('estilo.css','selo.js','comentarios.js','newsletter.js')}  # obriga o browser a ir buscar a versão nova
 def pag(r,tit,desc,url,img,corpo,ld,tipo,cls='',com=False,og=None,alt='',extra='',nl=False):
     nl=nl and bool(K)
     return f'''<!DOCTYPE html>
@@ -70,9 +72,9 @@ def pag(r,tit,desc,url,img,corpo,ld,tipo,cls='',com=False,og=None,alt='',extra='
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#062820">
 <link rel="icon" href="{r}favicon.svg" type="image/svg+xml"><link rel="icon" href="{r}icone-96.png" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="{r}icone-180.png"><link rel="alternate" type="application/rss+xml" title="Revista Selo" href="{U}feed.xml">
 <link rel="preload" href="{r}fonts/gloock-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{r}estilo.css">
+<link rel="stylesheet" href="{r}estilo.css?v={VS['estilo.css']}">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace('</','<\\/')}</script>
-<script src="{r}selo.js" defer></script>{f"""<script src="{r}comentarios.js" defer></script>""" if com else ""}{f"""<script src="{r}newsletter.js" defer></script>""" if nl else ""}
+<script src="{r}selo.js?v={VS['selo.js']}" defer></script>{f"""<script src="{r}comentarios.js?v={VS['comentarios.js']}" defer></script>""" if com else ""}{f"""<script src="{r}newsletter.js?v={VS['newsletter.js']}" defer></script>""" if nl else ""}
 </head>
 <body class="{cls}">
 <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
@@ -84,7 +86,7 @@ def pag(r,tit,desc,url,img,corpo,ld,tipo,cls='',com=False,og=None,alt='',extra='
 <footer class="rodape"><div><p class="lema">O Mundo, assunto a assunto.</p><p>Revista digital para angolanos, em Angola e na diáspora.</p></div>
 <div><h2>A revista</h2><p><a href="{r}sobre.html">Sobre a Selo</a><a href="{r}arquivo.html">Todas as notícias</a><a href="{r}privacidade.html">Privacidade</a></p></div>
 <div><h2>Siga a Selo</h2><p><a href="{IG}">Instagram</a><a href="{FB}">Facebook</a><a href="{LK}">LinkedIn</a></p></div>
-<div><h2>Fale connosco</h2><p><a href="mailto:{EM}">{EM}</a><a href="{WA}">WhatsApp +351 935 913 073</a></p></div><p class="mini">© 2026 Revista Selo</p></footer>
+<div><h2>Fale connosco</h2><p><a href="mailto:{EM}">{EM}</a><a href="{WA}">WhatsApp +351 935 913 073</a></p></div><p class="mini">© {AGORA[:4]} Revista Selo</p></footer>
 </body>
 </html>
 '''
