@@ -114,7 +114,7 @@
   const esperar = async (sha, fim) => {
     for (let i = 0; i < 40; i++) {
       await new Promise(r => setTimeout(r, 6000)); if (!chave) return;
-      try { if ((await (await fetch('../versao.txt?' + Date.now(), { cache: 'no-store' })).text()).trim() === sha) { avisa(fim); return; } } catch {}
+      try { if ((await (await fetch('../versao.txt?' + Date.now(), { cache: 'no-store' })).text()).trim().startsWith(sha)) { avisa(fim); return; } } catch {}
     }
     avisa('Ficou guardado, mas o site está a demorar a atualizar. Veja o site daqui a uns minutos.');
   };
@@ -168,6 +168,13 @@
     const l = await sb('/rest/v1/rpc/mod_listar', { p_filtro: filtro, p_salto: saltoCom }); saltoCom += 30;
     $('#com-lista').append(...l.map(linha)); $('#com-mais').hidden = l.length < 30; $('#com-vazio').hidden = $('#com-lista').children.length > 0;
   };
+  const verSub = async () => {
+    const l = await sb('/rest/v1/rpc/mod_subscritores', {}), at = l.filter(s => s.estado === 'ativo');
+    $('#com-lista').textContent = ''; $('#com-vazio').hidden = $('#com-mais').hidden = true; $('#sub').hidden = false;
+    $('#sub-total').textContent = at.length === 1 ? '1 subscritor ativo.' : `${at.length} subscritores ativos.`; $('#sub-csv').hidden = !at.length;
+    $('#sub-csv').onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeffemail;data;cancelar\n' + at.map(s => `${s.email};${s.criado.slice(0, 10)};https://revistaselo.com/cancelar.html#${s.codigo}`).join('\n')], { type: 'text/csv' })), download: 'subscritores-selo.csv' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
+    $('#sub-lista').replaceChildren(...l.map(s => { const li = el('li', { className: 'com' }), ap = el('button', { type: 'button', className: 'per', textContent: 'Apagar' }); let certo = false; ap.onclick = () => { if (!certo) { certo = true; ap.textContent = 'Confirmar: apagar de vez'; return; } ocupa([ap], async () => { await sb('/rest/v1/rpc/mod_apagar_subscritor', { p_id: s.id }); avisa('Subscritor apagado.'); await verSub(); }); }; li.append(el('p', {}, el('b', { textContent: s.email }), el('span', { textContent: new Date(s.criado).toLocaleDateString('pt') + (s.estado === 'saiu' ? ', cancelou' : '') })), ap); return li; }));
+  };
   const linha = c => {
     const li = el('li', { className: 'com' }), n = noticias.find(x => x.slug === c.slug), faz = (t, fn, cl) => { const b = el('button', { type: 'button', textContent: t, className: cl || '' }); b.onclick = () => ocupa([b], fn); return b; };
     const estado = (e, msg) => async () => { await sb('/rest/v1/rpc/mod_estado', { p_id: c.id, p_estado: e }); avisa(msg); if (e === 'apagar') li.remove(); else { c.estado = e; li.replaceWith(linha(c)); } };
@@ -182,12 +189,13 @@
   $('#ir-com').onclick = () => { avisa(''); abrirCom(); if (sessao) ocupa([$('#ir-com')], () => verCom(true)); };
   $('#com-voltar').onclick = () => { avisa(''); mostra('lista'); };
   $('#com-mais').onclick = () => ocupa([$('#com-mais')], () => verCom());
-  $$('[data-cf]').forEach(b => b.onclick = () => { filtro = b.dataset.cf; $$('[data-cf]').forEach(x => x.setAttribute('aria-pressed', x === b)); ocupa($$('[data-cf]'), () => verCom(true)); });
+  $$('[data-cf]').forEach(b => b.onclick = () => { filtro = b.dataset.cf; $('#sub').hidden = true; $('#ir-sub').setAttribute('aria-pressed', 'false'); $$('[data-cf]').forEach(x => x.setAttribute('aria-pressed', x === b)); ocupa($$('[data-cf]'), () => verCom(true)); });
+  $('#ir-sub').onclick = () => { $$('[data-cf]').forEach(x => x.setAttribute('aria-pressed', 'false')); $('#ir-sub').setAttribute('aria-pressed', 'true'); ocupa([$('#ir-sub')], verSub); };
   $('#f-com').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-com button'), async () => {
     avisa(''); const r = await sb('/auth/v1/token?grant_type=password', { email: $('#com-mail').value.trim(), password: $('#com-passe').value }); $('#com-passe').value = ''; sessao = r.access_token; abrirCom();
     try { await verCom(true); } catch (e) { sessao = ''; abrirCom(); throw e; }
   }); };
-  $('#sair').addEventListener('click', () => { sessao = ''; $('#com-lista').textContent = ''; });
+  $('#sair').addEventListener('click', () => { sessao = ''; $('#com-lista').textContent = ''; $('#sub-lista').textContent = ''; $('#sub').hidden = true; });
 
   bloquear();
 })();

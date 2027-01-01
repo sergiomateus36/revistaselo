@@ -72,8 +72,9 @@
 <label>Palavra-passe<input id="com-passe" type="password" autocomplete="current-password" required></label>
 <button class="pri">Entrar</button></form>
 <div id="com-painel" hidden>
-<div class="acoes" role="group" aria-label="Filtrar comentários"><button type="button" data-cf="todos" aria-pressed="true">Todos</button><button type="button" data-cf="denunciados" aria-pressed="false">Denunciados</button><button type="button" data-cf="ocultos" aria-pressed="false">Ocultos</button></div>
+<div class="acoes" role="group" aria-label="Filtrar comentários"><button type="button" data-cf="todos" aria-pressed="true">Todos</button><button type="button" data-cf="denunciados" aria-pressed="false">Denunciados</button><button type="button" data-cf="ocultos" aria-pressed="false">Ocultos</button><button type="button" id="ir-sub" aria-pressed="false">Subscritores</button></div>
 <ul id="com-lista"></ul><p id="com-vazio" hidden>Não há comentários aqui.</p><button id="com-mais" type="button" hidden>Ver mais</button>
+<div id="sub" hidden><p id="sub-total"></p><button id="sub-csv" type="button">Descarregar lista (CSV)</button><ul id="sub-lista"></ul></div>
 </div>
 </section>
 </main>
