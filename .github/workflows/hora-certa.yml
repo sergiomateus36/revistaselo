@@ -39,8 +39,20 @@ jobs:
           for h in sorted(x for x in horas if t() < x <= fim):
               print('A esperar até', datetime.fromtimestamp(h, timezone.utc), flush=True)
               while t() < h + 1: time.sleep(min(30, max(0.5, h + 1 - t())))
-              subprocess.run(['gh', 'workflow', 'run', 'publicar.yml', '--repo', os.environ['REPO'], '--ref', 'main'], check=True)
-              print('Publicação pedida', flush=True)
+              # Pede a publicação, confirma que o site mudou e, se falhar, volta a tentar (até 4 vezes).
+              subprocess.run(['python3', 'build.py'], check=True)
+              certa = int(open('_site/versao.txt', encoding='utf-8').read().split()[-1])  # número de notícias que devem estar no ar
+              for vez in range(1, 5):
+                  subprocess.run(['gh', 'workflow', 'run', 'publicar.yml', '--repo', os.environ['REPO'], '--ref', 'main'], check=False)
+                  print('Publicação pedida, tentativa', vez, flush=True)
+                  no_ar = False
+                  for _ in range(9):
+                      time.sleep(20)
+                      r = subprocess.run(['curl', '-sf', '--max-time', '15', 'https://revistaselo.com/versao.txt?' + str(int(t()))], capture_output=True, text=True)
+                      n_ar = (r.stdout.split() or ['0'])[-1]
+                      if n_ar.isdigit() and int(n_ar) >= certa: no_ar = True; break
+                  if no_ar: print('Confirmado no site', flush=True); break
+              else: print('::error::O site não mudou depois de 4 tentativas', flush=True)
           if any(x > fim for x in horas):
               while t() < fim: time.sleep(min(30, max(0.5, fim - t())))
               subprocess.run(['gh', 'workflow', 'run', 'hora-certa.yml', '--repo', os.environ['REPO'], '--ref', 'main'], check=True)
