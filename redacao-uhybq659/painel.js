@@ -89,7 +89,7 @@
     atual = n; novaFoto = null; $('#f-not').reset(); avisa(''); $('#conf-apagar').hidden = true;
     $('#ed-tit').textContent = n ? 'Editar notícia' : 'Nova notícia'; $('#apagar').hidden = !n;
     const h = new Date(); $('#data').value = n ? n.data : new Date(h - h.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-    if (n) { ['titulo', 'tema', 'resumo', 'alt', 'curto', 'fonte'].forEach(k => $('#' + k).value = n[k] || ''); $('#foco').value = n.foco || 'pc'; $('#corpo').value = (n.corpo || []).join('\n\n'); $('#numeros').value = (n.numeros || []).map(x => x.join(' | ')).join('\n'); }
+    if (n) { ['titulo', 'tema', 'resumo', 'alt', 'curto', 'fonte', 'fontes', 'credito'].forEach(k => $('#' + k).value = n[k] || ''); $('#foco').value = n.foco || 'pc'; $('#corpo').value = (n.corpo || []).join('\n\n'); $('#numeros').value = (n.numeros || []).map(x => x.join(' | ')).join('\n'); }
     $('#ver').hidden = !n; if (n) $('#ver').src = '../img/' + n.foto + '.jpg'; else $('#ver').removeAttribute('src');
     $('#rascunho').textContent = n && n.estado === 'publicada' ? 'Tirar do site e guardar' : 'Guardar rascunho'; contar(); mostra('editar');
   };
@@ -136,7 +136,7 @@
       if (!atual) { try { await gh('contents/conteudo/' + slug + '.json?ref=main'); slug += '-' + Date.now().toString(36); } catch (e) { if (e.estado !== 404) throw e; } }
       const foto = novaFoto ? slug + '-' + Date.now().toString(36) : atual.foto;
       const { sha: _, ...antes } = atual || {};
-      const n = { ...antes, slug, tema: v('tema'), titulo: v('titulo'), data: v('data'), foto, alt: v('alt'), resumo: v('resumo'), corpo: v('corpo').replace(/^(##\s.*)$/gm, '\n$1\n').split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean), fonte: v('fonte'), curto: v('curto'), foco: v('foco'), numeros, estado, publicado: atual && atual.estado === 'publicada' ? atual.publicado : new Date().toISOString().slice(0, 19) + 'Z' };
+      const n = { ...antes, slug, tema: v('tema'), titulo: v('titulo'), data: v('data'), foto, alt: v('alt'), resumo: v('resumo'), corpo: v('corpo').replace(/^(##\s.*)$/gm, '\n$1\n').split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean), fonte: v('fonte'), fontes: v('fontes'), credito: v('credito'), curto: v('curto'), foco: v('foco'), numeros, estado, publicado: atual && atual.estado === 'publicada' ? atual.publicado : new Date().toISOString().slice(0, 19) + 'Z' };
       const m = [{ path: `conteudo/${slug}.json`, dados: texto(JSON.stringify(n, null, 1) + '\n') }];
       if (novaFoto) m.push({ path: `img/${foto}.jpg`, dados: novaFoto });
       const estava = atual && atual.estado === 'publicada';
