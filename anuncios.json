@@ -8,5 +8,21 @@
    "fim": ""
   }
  },
- "campanhas": []
+ "campanhas": [
+  {
+   "id": "sergest-mydoq4ii",
+   "anunciante": "Sergest",
+   "texto": "CRM PARA EMPRESAS",
+   "imagem": "an-sergest-mydoq4ii-mydoq4ii",
+   "link": "https://crm.softsergest.com/",
+   "posicoes": [
+    "inicio",
+    "artigo",
+    "fim"
+   ],
+   "inicio": "2027-01-02",
+   "fim": "2027-01-03",
+   "estado": "ativa"
+  }
+ ]
 }
