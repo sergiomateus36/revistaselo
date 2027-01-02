@@ -14,33 +14,44 @@
 <p id="aviso" role="status" hidden></p>
 <form id="f-troca" class="caixa estreito" hidden><h2>Trocar a chave do GitHub</h2><p>A chave atual só permite ler. O que escreveu nesta página não se perde.</p>
 <ol><li><a class="criar" target="_blank" rel="noopener noreferrer">Crie uma chave nova no GitHub</a>. Em "Repository access", escolha "Only select repositories" e <b>revistaselo</b>. Em "Permissions", "Contents" tem de dizer "Read and write".</li><li>Carregue em "Generate token", copie a chave e cole-a aqui.</li></ol>
-<input type="text" name="username" value="redacao" autocomplete="username" hidden>
 <label>Chave nova<input id="t-chave" type="password" autocomplete="off" required spellcheck="false"></label>
-<label>Palavra-passe do painel<input id="t-passe" type="password" autocomplete="current-password" required><small>A mesma com que entra aqui.</small></label>
 <button class="pri">Trocar a chave</button> <button id="t-nao" type="button">Agora não</button></form>
 
 <section id="v-ligar" class="estreito" hidden>
 <h1>Ligar o painel</h1>
-<p>Faz-se uma vez em cada aparelho. A chave fica cifrada neste browser com a palavra-passe que escolher.</p>
+<p>Faz-se uma vez em cada aparelho. A chave fica guardada neste browser, cifrada, e só abre depois de entrar com o código do telemóvel.</p>
 <ol>
 <li><a id="criar" target="_blank" rel="noopener noreferrer">Criar a chave no GitHub</a>. Em "Repository access", escolha "Only select repositories" e depois <b>revistaselo</b>. Confirme que "Contents" está em "Read and write".</li>
 <li>Carregue em "Generate token" e copie a chave.</li>
-<li>Cole-a aqui e escolha a palavra-passe do painel.</li>
+<li>Cole-a aqui.</li>
 </ol>
-<form id="f-ligar" autocomplete="on"><input type="text" name="username" value="redacao" autocomplete="username" hidden>
+<form id="f-ligar" autocomplete="off">
 <label>Chave do GitHub<input id="chave" type="password" autocomplete="off" required spellcheck="false"></label>
-<label>Palavra-passe do painel<input id="nova" type="password" autocomplete="new-password" minlength="12" required><small>Pelo menos 12 caracteres.</small></label>
-<label>Repita a palavra-passe<input id="nova2" type="password" autocomplete="new-password" minlength="12" required></label>
 <button class="pri">Ligar este aparelho</button></form>
 </section>
 
 <section id="v-entrar" class="estreito" hidden>
 <h1>Entrar na redação</h1>
-<form id="f-entrar"><input type="text" name="username" value="redacao" autocomplete="username" hidden>
-<label>Palavra-passe do painel<input id="passe" type="password" autocomplete="current-password" required></label>
-<button class="pri">Entrar</button></form>
-<p><button id="esquecer" class="lig" type="button">Esqueci-me da palavra-passe</button></p>
-<div id="conf-esquecer" hidden><p>A chave guardada neste aparelho é apagada e terá de ligar o painel outra vez. As notícias não se perdem.</p><button id="esquecer-sim" type="button">Apagar e ligar de novo</button></div>
+<form id="f-entrar">
+<label>E-mail<input id="mail" type="email" autocomplete="username" required></label>
+<label>Palavra-passe<input id="passe" type="password" autocomplete="current-password" required><small>A conta que criou no Supabase para moderar os comentários.</small></label>
+<button class="pri">Continuar</button></form>
+</section>
+
+<section id="v-codigo" class="estreito" hidden>
+<h1 id="cod-tit">Código do autenticador</h1>
+<div id="qr-caixa" hidden><p>Faz-se uma vez. No Google Authenticator, toque em +, escolha "Ler código QR" e aponte para esta imagem.</p>
+<img id="qr" alt="Código QR para o Google Authenticator" width="220" height="220">
+<p>Está a usar o próprio telemóvel? <a id="qr-abrir">Abrir no autenticador</a>, ou escolha "Introduzir chave de configuração" e escreva:</p><p><code id="qr-chave"></code></p></div>
+<form id="f-codigo" autocomplete="off"><label>Código de 6 algarismos<input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required><small>Muda a cada 30 segundos.</small></label>
+<button class="pri">Entrar</button> <button class="recua" type="button">Voltar</button></form>
+</section>
+
+<section id="v-antiga" class="estreito" hidden>
+<h1>Última vez com a palavra-passe antiga</h1>
+<p>Escreva a palavra-passe com que abria este painel até agora. Serve para passar a chave do GitHub para a entrada nova e não volta a ser pedida.</p>
+<form id="f-antiga"><label>Palavra-passe antiga do painel<input id="antiga" type="password" autocomplete="off" required></label>
+<button class="pri">Confirmar</button> <button id="antiga-nao" type="button">Não me lembro, ligar com chave nova</button></form>
 </section>
 
 <section id="v-lista" hidden>
@@ -111,11 +122,7 @@
 <section id="v-com" hidden>
 <button id="com-voltar" class="lig" type="button">Voltar às notícias</button>
 <h1 id="com-tit">Comentários</h1>
-<form id="f-com" class="estreito" hidden><p>Entre com o utilizador de moderação que criou no Supabase. Serve para os comentários e para os pedidos de publicidade.</p>
-<label>E-mail<input id="com-mail" type="email" autocomplete="username" required></label>
-<label>Palavra-passe<input id="com-passe" type="password" autocomplete="current-password" required></label>
-<button class="pri">Entrar</button></form>
-<div id="com-painel" hidden>
+<div id="com-painel">
 <div class="acoes" role="group" aria-label="Filtrar comentários"><button type="button" data-cf="todos" aria-pressed="true">Todos</button><button type="button" data-cf="denunciados" aria-pressed="false">Denunciados</button><button type="button" data-cf="ocultos" aria-pressed="false">Ocultos</button><button type="button" id="ir-sub" aria-pressed="false">Subscritores</button></div>
 <ul id="com-lista"></ul><p id="com-vazio" hidden>Não há comentários aqui.</p><button id="com-mais" type="button" hidden>Ver mais</button>
 <div id="sub" hidden><p id="sub-total"></p><button id="sub-csv" type="button">Descarregar lista (CSV)</button><ul id="sub-lista"></ul></div>

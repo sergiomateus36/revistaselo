@@ -4,7 +4,7 @@
   const REPO = 'sergiomateus36/revistaselo', API = `https://api.github.com/repos/${REPO}/`, GUARDA = 'selo-redacao';
   const TEMAS = ['Política', 'Economia', 'Negócios', 'Empreendedorismo', 'Sociedade', 'Cultura', 'Opinião'];
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  let chave = '', noticias = [], atual = null, novaFoto = null, relogio, urlFoto = '', sessao = '';
+  let chave = '', noticias = [], atual = null, novaFoto = null, relogio, urlFoto = '', sessao = '', renova = '', segredo = '', fator = null, conta = '';
 
   const url = new URL('https://github.com/settings/personal-access-tokens/new');
   Object.entries({ name: 'Painel Revista Selo', description: 'Publicar notícias em revistaselo.com', target_name: 'sergiomateus36', expires_in: '90', contents: 'write' }).forEach(([k, v]) => url.searchParams.set(k, v));
@@ -12,10 +12,10 @@
   $('#tema').append(...TEMAS.map(t => new Option(t, t)));
 
   const avisa = (t, erro) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('erro', !!erro); a.hidden = !t; };
-  const mostra = v => { ['ligar', 'entrar', 'lista', 'editar', 'com', 'an', 'ped'].forEach(x => $('#v-' + x).hidden = x !== v); $('#sair').hidden = $('#menu').hidden = !chave; [['not', ['lista', 'editar']], ['an', ['an']], ['com', ['com']], ['ped', ['ped']]].forEach(([b, vs]) => { const x = $('#ir-' + b); if (vs.includes(v)) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); scrollTo(0, 0); };
+  const mostra = v => { ['ligar', 'entrar', 'codigo', 'antiga', 'lista', 'editar', 'com', 'an', 'ped'].forEach(x => $('#v-' + x).hidden = x !== v); $('#sair').hidden = $('#menu').hidden = !chave; [['not', ['lista', 'editar']], ['an', ['an']], ['com', ['com']], ['ped', ['ped']]].forEach(([b, vs]) => { const x = $('#ir-' + b); if (vs.includes(v)) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); scrollTo(0, 0); };
   const ler = () => { try { return JSON.parse(localStorage.getItem(GUARDA)); } catch { return null; } };
 
-  // cifra: a chave só fica guardada depois de cifrada com a palavra-passe
+  // cifra: a chave do GitHub fica guardada neste aparelho, cifrada com um segredo que a base de dados só entrega a quem entrou com palavra-passe e código
   const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
   const d64 = s => Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0));
   const texto = s => new TextEncoder().encode(s);
@@ -30,38 +30,61 @@
   const erro = e => { if (e.estado === 403 && chave) { avisa('Não ficou guardado: a chave do GitHub só permite ler. Troque-a aqui em baixo e guarde outra vez.', true); $('#f-troca').hidden = false; scrollTo(0, 0); return; } avisa(e instanceof TypeError ? 'Sem ligação à internet. Tente de novo.' : e.message, true); };
   const ocupa = async (bts, fn) => { bts.forEach(b => b.disabled = true); try { await fn(); } catch (e) { erro(e); } finally { bts.forEach(b => b.disabled = false); } };
 
-  const bloquear = () => { chave = ''; sessao = ''; noticias = []; atual = novaFoto = null; clearTimeout(relogio); $('#lista').textContent = ''; $('#f-not').reset(); $('#passe').value = ''; avisa(''); $('#f-troca').reset(); $('#f-troca').hidden = true; mostra(ler() ? 'entrar' : 'ligar'); };
-  const adia = () => { if (!chave) return; clearTimeout(relogio); relogio = setTimeout(bloquear, 60 * 60e3); };
+  const bloquear = () => {
+    if (sessao && cfg) fetch(cfg.url + '/auth/v1/logout?scope=local', { method: 'POST', keepalive: true, headers: { apikey: cfg.chave, Authorization: 'Bearer ' + sessao } }).catch(() => {});
+    chave = sessao = renova = segredo = conta = ''; fator = null; noticias = []; atual = novaFoto = null; clearTimeout(relogio); $('#lista').textContent = ''; $('#qr').removeAttribute('src'); $('#qr-chave').textContent = ''; $('#qr-abrir').removeAttribute('href');
+    ['#f-not', '#f-entrar', '#f-codigo', '#f-ligar', '#f-antiga', '#f-troca'].forEach(f => $(f).reset()); avisa(''); $('#f-troca').hidden = true; mostra('entrar');
+  };
+  const adia = () => { if (!sessao) return; clearTimeout(relogio); relogio = setTimeout(bloquear, 60 * 60e3); };
   ['pointerdown', 'keydown'].forEach(x => addEventListener(x, adia));
   $('#sair').onclick = bloquear;
 
   // o GitHub diz o que a conta pode fazer, não o que a chave pode: a única prova é tentar gravar um texto solto, que não muda o site
   const provaChave = async () => { const r = await gh(''); if (!r || !r.permissions) throw new Error('O repositório não foi encontrado com esta chave.'); try { await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: 'prova', encoding: 'utf-8' }) }); } catch (e) { if (e.estado === 403 || e.estado === 404) throw new Error('Esta chave só permite ler. No GitHub, mude "Contents" para "Read and write".'); throw e; } };
-  const guardaChave = async passe => { const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await derivar(passe, sal), texto(chave)); localStorage.setItem(GUARDA, JSON.stringify({ sal: b64(sal), iv: b64(iv), c: b64(new Uint8Array(c)) })); };
+  const guardaChave = async () => { const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await derivar(segredo, sal), texto(chave)); localStorage.setItem(GUARDA, JSON.stringify({ v: 2, sal: b64(sal), iv: b64(iv), c: b64(new Uint8Array(c)) })); };
+  const abreChave = async (g, com) => new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d64(g.iv) }, await derivar(com, d64(g.sal)), d64(g.c)));
+  const limpaChave = v => { const k = v.replace(/[^\w]/g, ''); if (!/^github_pat_\w{60,}$/.test(k)) throw new Error('A chave não está completa. Começa por github_pat_. Copie-a outra vez no GitHub, com o botão de copiar.'); return k; };
   $('#t-nao').onclick = () => { $('#f-troca').reset(); $('#f-troca').hidden = true; avisa(''); };
   $('#f-troca').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-troca button'), async () => {
-    const nova = $('#t-chave').value.replace(/[^\w]/g, ''), passe = $('#t-passe').value, antes = chave, g = ler(); if (!/^github_pat_\w{60,}$/.test(nova)) throw new Error('A chave não está completa. Começa por github_pat_. Copie-a outra vez no GitHub.');
-    avisa('A verificar…'); try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d64(g.iv) }, await derivar(passe, d64(g.sal)), d64(g.c)); } catch { throw new Error('Palavra-passe do painel errada.'); }
-    chave = nova; try { await provaChave(); await guardaChave(passe); } catch (e) { chave = antes; throw e; }
+    const nova = limpaChave($('#t-chave').value), antes = chave; avisa('A verificar…');
+    chave = nova; try { await provaChave(); await guardaChave(); } catch (e) { chave = antes; throw e; }
     $('#f-troca').reset(); $('#f-troca').hidden = true; avisa('Chave trocada. Já pode guardar.');
   }); };
   $('#f-ligar').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-ligar button'), async () => {
-    if ($('#nova').value !== $('#nova2').value) throw new Error('As duas palavras-passe não são iguais.');
-    chave = $('#chave').value.replace(/[^\w]/g, ''); if (!/^github_pat_\w{60,}$/.test(chave)) { chave = ''; throw new Error('A chave não está completa. Começa por github_pat_. Copie-a outra vez no GitHub, com o botão de copiar.'); }
-    avisa('A verificar a chave…');
-    try {
-      await provaChave(); await guardaChave($('#nova').value);
-    } catch (e) { chave = ''; throw e; }
-    $('#f-ligar').reset(); adia(); await listar();
+    chave = limpaChave($('#chave').value); avisa('A verificar a chave…');
+    try { await provaChave(); await guardaChave(); } catch (e) { chave = ''; throw e; }
+    $('#f-ligar').reset(); await listar();
   }); };
+
+  // entrada: e-mail, palavra-passe e código do telemóvel. Sem o código, a base de dados não entrega nada
   $('#f-entrar').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-entrar button'), async () => {
-    const g = ler(); avisa('A entrar…');
-    try { chave = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d64(g.iv) }, await derivar($('#passe').value, d64(g.sal)), d64(g.c))); }
-    catch { throw new Error('Palavra-passe errada.'); }
-    $('#passe').value = ''; adia(); await listar();
+    avisa('A entrar…'); await lerCfg(); conta = $('#mail').value.trim(); sessao = '';
+    const r = await sb('/auth/v1/token?grant_type=password', { email: conta, password: $('#passe').value }); $('#passe').value = ''; sessao = r.access_token; renova = r.refresh_token; adia();
+    const fs = ((r.user && r.user.factors) || []).filter(f => f.factor_type === 'totp'), pronto = fs.find(f => f.status === 'verified'); $('#qr-caixa').hidden = !!pronto; $('#cod-tit').textContent = pronto ? 'Código do autenticador' : 'Ligar o Google Authenticator';
+    if (pronto) fator = pronto.id; else {
+      for (const f of fs) await sb('/auth/v1/factors/' + f.id, undefined, 'DELETE');
+      const n = await sb('/auth/v1/factors', { factor_type: 'totp', friendly_name: 'Redação ' + Date.now().toString(36), issuer: 'Revista Selo' }); fator = n.id;
+      $('#qr').src = n.totp.qr_code.startsWith('data:image/svg+xml') ? n.totp.qr_code : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(n.totp.qr_code);
+      $('#qr-chave').textContent = n.totp.secret.replace(/(.{4})(?=.)/g, '$1 '); if (/^otpauth:\/\/totp\//.test(n.totp.uri)) $('#qr-abrir').href = n.totp.uri;
+    }
+    avisa(''); mostra('codigo'); $('#codigo').focus();
   }); };
-  $('#esquecer').onclick = () => $('#conf-esquecer').hidden = false;
-  $('#esquecer-sim').onclick = () => { localStorage.removeItem(GUARDA); $('#conf-esquecer').hidden = true; bloquear(); };
+  $('#f-codigo').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-codigo button'), async () => {
+    const code = $('#codigo').value.replace(/\D/g, ''); if (code.length !== 6) throw new Error('O código tem 6 algarismos.'); avisa('A verificar…');
+    const d = await sb('/auth/v1/factors/' + fator + '/challenge', {}), r = await sb('/auth/v1/factors/' + fator + '/verify', { challenge_id: d.id, code });
+    sessao = r.access_token; renova = r.refresh_token; $('#f-codigo').reset(); $('#qr').removeAttribute('src'); $('#qr-chave').textContent = ''; $('#qr-abrir').removeAttribute('href');
+    segredo = await sb('/rest/v1/rpc/mod_segredo', {}); const g = ler(); avisa('');
+    if (!g) return mostra('ligar'); if (g.v !== 2) return mostra('antiga');
+    try { chave = await abreChave(g, segredo); } catch { localStorage.removeItem(GUARDA); avisa('A chave guardada neste aparelho já não serve. Ligue o painel outra vez.', true); return mostra('ligar'); }
+    await listar();
+  }); };
+  $$('.recua').forEach(b => b.onclick = bloquear);
+  // quem já usava o painel escreve a palavra-passe antiga uma última vez, para não ter de criar outra chave
+  $('#f-antiga').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-antiga button'), async () => {
+    avisa('A verificar…'); try { chave = await abreChave(ler(), $('#antiga').value); } catch { throw new Error('Essa não é a palavra-passe antiga do painel.'); }
+    await guardaChave(); $('#f-antiga').reset(); await listar();
+  }); };
+  $('#antiga-nao').onclick = () => { localStorage.removeItem(GUARDA); avisa(''); mostra('ligar'); };
 
   // lista
   const listar = async () => {
@@ -186,18 +209,23 @@
     const sha = await gravar('Apagar: ' + n.slug, [{ path: `conteudo/${n.slug}.json`, apagar: true }]);
     await listar(); avisa('Notícia apagada. O site está a atualizar…'); esperar(sha, 'A notícia já não está no site.');
   });
-  // comentários: a sessão de moderação só existe enquanto a página está aberta
+  // base de dados: a sessão só existe na memória, enquanto a página está aberta
   let cfg = null, filtro = 'todos', saltoCom = 0;
-  fetch('../comentarios.json', { cache: 'no-store' }).then(r => r.json()).then(c => { if (c.url && c.chave) { cfg = c; $('#ir-com').hidden = false; } }).catch(() => {});
-  const sb = async (cam, corpo) => {
-    const r = await fetch(cfg.url + cam, { method: 'POST', headers: { apikey: cfg.chave, 'Content-Type': 'application/json', ...(sessao ? { Authorization: 'Bearer ' + sessao } : {}) }, body: JSON.stringify(corpo) });
-    if (r.ok) return r.status === 204 ? null : r.json(); const e = await r.json().catch(() => ({}));
-    if (cam.startsWith('/auth')) throw new Error('E-mail ou palavra-passe errados.');
-    if (r.status === 401) { sessao = ''; abrirCom(); throw new Error('A sessão terminou. Entre de novo.'); }
-    throw new Error(e.code === '42501' ? 'Este utilizador não tem permissão para moderar.' : e.message || 'Os comentários não responderam. Tente de novo.');
+  const lerCfg = async () => { if (cfg) return; const c = await (await fetch('../comentarios.json', { cache: 'no-store' })).json(); if (!c.url || !c.chave) throw new Error('Falta a ligação à base de dados.'); cfg = c; $('#ir-com').hidden = false; };
+  const sb = async (cam, corpo, metodo = 'POST', outra) => {
+    const r = await fetch(cfg.url + cam, { method: metodo, headers: { apikey: cfg.chave, 'Content-Type': 'application/json', ...(sessao ? { Authorization: 'Bearer ' + sessao } : {}) }, body: corpo === undefined ? undefined : JSON.stringify(corpo) });
+    if (r.ok) return r.status === 204 ? null : r.json().catch(() => null); const e = await r.json().catch(() => ({})), cod = e.error_code || e.code;
+    if (r.status === 429) throw new Error('Tentativas a mais. Espere 5 minutos e tente de novo.');
+    if (cam.startsWith('/auth/v1/token?grant_type=password')) throw new Error('E-mail ou palavra-passe errados.');
+    if (cam.endsWith('/verify') && r.status < 500 && r.status !== 401) throw new Error('Código errado ou fora de prazo. Escreva o que aparece agora no Google Authenticator.');
+    if (r.status === 401 && cod !== '42501' && !outra && renova) { // a sessão dura uma hora e renova-se sozinha enquanto trabalha
+      const n = await fetch(cfg.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: cfg.chave, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: renova }) });
+      if (n.ok) { const x = await n.json(); sessao = x.access_token; renova = x.refresh_token; return sb(cam, corpo, metodo, true); }
+    }
+    if (r.status === 401 && cod !== '42501') { avisa('A sessão terminou.'); const x = new Error('A sessão terminou. Copie o que estava a escrever, carregue em Bloquear e entre de novo.'); throw x; }
+    throw new Error(cod === '42501' ? 'Esta conta não tem permissão para entrar na redação.' : cam.startsWith('/auth') ? 'A entrada não respondeu como esperado. Tente de novo.' : e.message || 'A base de dados não respondeu. Tente de novo.');
   };
-  let depois = 'com';
-  const abrirCom = () => { $('#com-tit').textContent = depois === 'ped' && !sessao ? 'Entrar para ver os pedidos' : 'Comentários'; $('#f-com').hidden = !!sessao; $('#com-painel').hidden = !sessao; mostra('com'); };
+  const abrirCom = () => mostra('com');
   const verCom = async novo => {
     if (novo) { saltoCom = 0; $('#com-lista').textContent = ''; }
     const l = await sb('/rest/v1/rpc/mod_listar', { p_filtro: filtro, p_salto: saltoCom }); saltoCom += 30;
@@ -221,15 +249,11 @@
       el('div', { className: 'acoes' }, c.oficial ? '' : faz('Responder', async () => { resp.hidden = !resp.hidden; if (!resp.hidden) resp.querySelector('textarea').focus(); }), c.estado === 'oculto' ? faz('Voltar a mostrar', estado('aprovado', 'O comentário voltou ao site.')) : faz('Esconder', estado('oculto', 'O comentário já não aparece no site.')), c.denuncias && c.estado === 'visivel' ? faz('Manter e fechar denúncias', estado('aprovado', 'Comentário mantido.')) : '', ap), resp);
     return li;
   };
-  $('#ir-com').onclick = () => { depois = 'com'; avisa(''); abrirCom(); if (sessao) ocupa([$('#ir-com')], () => verCom(true)); };
+  $('#ir-com').onclick = () => { avisa(''); abrirCom(); ocupa([$('#ir-com')], () => verCom(true)); };
   $('#com-voltar').onclick = () => { avisa(''); mostra('lista'); };
   $('#com-mais').onclick = () => ocupa([$('#com-mais')], () => verCom());
   $$('[data-cf]').forEach(b => b.onclick = () => { filtro = b.dataset.cf; $('#sub').hidden = true; $('#ir-sub').setAttribute('aria-pressed', 'false'); $$('[data-cf]').forEach(x => x.setAttribute('aria-pressed', x === b)); ocupa($$('[data-cf]'), () => verCom(true)); });
   $('#ir-sub').onclick = () => { $$('[data-cf]').forEach(x => x.setAttribute('aria-pressed', 'false')); $('#ir-sub').setAttribute('aria-pressed', 'true'); ocupa([$('#ir-sub')], verSub); };
-  $('#f-com').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-com button'), async () => {
-    avisa(''); const r = await sb('/auth/v1/token?grant_type=password', { email: $('#com-mail').value.trim(), password: $('#com-passe').value }); $('#com-passe').value = ''; sessao = r.access_token; if (depois === 'ped') { depois = 'com'; return abrirPed(); } abrirCom();
-    try { await verCom(true); } catch (e) { sessao = ''; abrirCom(); throw e; }
-  }); };
   // publicidade: campanhas e Google ficam em anuncios.json; pedidos e números ficam na base de dados
   let pub = null, pubSha = '', camp = null, fotoAn = null, urlAn = '';
   const lerPub = async () => { const r = await gh('contents/anuncios.json?ref=main'); pubSha = r.sha; pub = JSON.parse(new TextDecoder().decode(d64(r.content))); pub.campanhas = pub.campanhas || []; pub.google = pub.google || { ativo: false, editor: '', blocos: {} }; };
@@ -242,7 +266,7 @@
   const verCamp = async () => {
     parte('campanhas'); const h = luanda(agora()).slice(0, 10); let num = null;
     $('#an-num').textContent = '';
-    if (sessao) try { num = await sb('/rest/v1/rpc/mod_anuncio_numeros', {}); } catch {} if (!num && pub.campanhas.length) $('#an-num').textContent = 'Para ver quantas pessoas viram e abriram cada anúncio, entre primeiro em Pedidos.';
+    try { num = await sb('/rest/v1/rpc/mod_anuncio_numeros', {}); } catch {} if (!num && pub.campanhas.length) $('#an-num').textContent = 'Não foi possível carregar os números dos anúncios.';
     $('#an-vazio').hidden = pub.campanhas.length > 0;
     $('#an-lista').replaceChildren(...pub.campanhas.slice().reverse().map(c => {
       const li = el('li', { className: 'ag' }), faz = (t, fn, k) => { const b = el('button', { type: 'button', textContent: t, className: k || '' }); b.onclick = () => ocupa([...li.querySelectorAll('button')], fn); return b; };
@@ -278,7 +302,7 @@
   }); };
   // pedidos: dados pessoais, só na base de dados
   let peds = [], pEst = 'novo'; const PE = { novo: 'Novos', analise: 'Em análise', contactado: 'Contactados', fechado: 'Fechados' };
-  const abrirPed = async () => { if (!sessao) { depois = 'ped'; avisa(''); return abrirCom(); } mostra('ped'); await verPed(); fetch(cfg.url + '/functions/v1/avisar-pedido', { method: 'POST', headers: { apikey: cfg.chave, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {}); };
+  const abrirPed = async () => { mostra('ped'); await verPed(); };
   const verPed = async () => { peds = await sb('/rest/v1/rpc/mod_pedidos', {}); pintaPed(); };
   const pintaPed = () => {
     $$('[data-p]').forEach(b => { b.textContent = `${PE[b.dataset.p]} (${peds.filter(p => p.estado === b.dataset.p).length})`; b.setAttribute('aria-pressed', b.dataset.p === pEst); });
@@ -304,7 +328,7 @@
   $('#ir-an').onclick = () => ocupa([$('#ir-an')], async () => { avisa('A carregar…'); await lerPub(); avisa(''); mostra('an'); await verCamp(); });
   $('#an-voltar').onclick = () => { avisa(''); mostra('lista'); }; $('#an-nova').onclick = () => { avisa(''); abrirCamp(null); }; $('#an-sair').onclick = () => { avisa(''); ocupa([], verCamp); };
   $$('[data-a]').forEach(b => b.onclick = () => { avisa(''); ocupa($$('[data-a]'), async () => ({ campanhas: verCamp, google: verGoogle })[b.dataset.a]()); });
-  $('#sair').addEventListener('click', () => { pub = null; peds = []; $('#ped-lista').textContent = ''; $('#an-lista').textContent = ''; sessao = ''; $('#com-lista').textContent = ''; $('#sub-lista').textContent = ''; $('#sub').hidden = true; });
+  $('#sair').addEventListener('click', () => { pub = null; peds = []; $('#ped-lista').textContent = ''; $('#an-lista').textContent = ''; $('#com-lista').textContent = ''; $('#sub-lista').textContent = ''; $('#sub').hidden = true; });
 
   bloquear();
 })();
