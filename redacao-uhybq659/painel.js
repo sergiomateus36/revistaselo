@@ -8,11 +8,11 @@
 
   const url = new URL('https://github.com/settings/personal-access-tokens/new');
   Object.entries({ name: 'Painel Revista Selo', description: 'Publicar notícias em revistaselo.com', target_name: 'sergiomateus36', expires_in: '90', contents: 'write' }).forEach(([k, v]) => url.searchParams.set(k, v));
-  $('#criar').href = url;
+  $('#criar').href = $('.criar').href = url;
   $('#tema').append(...TEMAS.map(t => new Option(t, t)));
 
   const avisa = (t, erro) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('erro', !!erro); a.hidden = !t; };
-  const mostra = v => { ['ligar', 'entrar', 'lista', 'editar', 'com', 'an'].forEach(x => $('#v-' + x).hidden = x !== v); $('#sair').hidden = $('#menu').hidden = !chave; [['not', ['lista', 'editar']], ['an', ['an']], ['com', ['com']]].forEach(([b, vs]) => { const x = $('#ir-' + b); if (vs.includes(v)) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); scrollTo(0, 0); };
+  const mostra = v => { ['ligar', 'entrar', 'lista', 'editar', 'com', 'an', 'ped'].forEach(x => $('#v-' + x).hidden = x !== v); $('#sair').hidden = $('#menu').hidden = !chave; [['not', ['lista', 'editar']], ['an', ['an']], ['com', ['com']], ['ped', ['ped']]].forEach(([b, vs]) => { const x = $('#ir-' + b); if (vs.includes(v)) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); scrollTo(0, 0); };
   const ler = () => { try { return JSON.parse(localStorage.getItem(GUARDA)); } catch { return null; } };
 
   // cifra: a chave só fica guardada depois de cifrada com a palavra-passe
@@ -27,23 +27,30 @@
     const e = new Error(({ 401: 'A chave do GitHub expirou ou foi anulada. Crie uma nova e ligue o painel outra vez.', 403: 'A chave não tem permissão para alterar o site. Confirme "Contents: Read and write" no repositório revistaselo.', 404: 'O repositório não foi encontrado com esta chave. Confirme que escolheu revistaselo.', 409: 'A notícia foi alterada noutro lado. Volte à lista e abra-a de novo.', 422: 'O GitHub recusou os dados. Volte à lista e tente de novo.' })[r.status] || `O GitHub não respondeu como esperado (${r.status}). Tente de novo.`);
     e.estado = r.status; throw e;
   };
-  const erro = e => avisa(e instanceof TypeError ? 'Sem ligação à internet. Tente de novo.' : e.message, true);
+  const erro = e => { if (e.estado === 403 && chave) { avisa('Não ficou guardado: a chave do GitHub só permite ler. Troque-a aqui em baixo e guarde outra vez.', true); $('#f-troca').hidden = false; scrollTo(0, 0); return; } avisa(e instanceof TypeError ? 'Sem ligação à internet. Tente de novo.' : e.message, true); };
   const ocupa = async (bts, fn) => { bts.forEach(b => b.disabled = true); try { await fn(); } catch (e) { erro(e); } finally { bts.forEach(b => b.disabled = false); } };
 
-  const bloquear = () => { chave = ''; sessao = ''; noticias = []; atual = novaFoto = null; clearTimeout(relogio); $('#lista').textContent = ''; $('#f-not').reset(); $('#passe').value = ''; avisa(''); mostra(ler() ? 'entrar' : 'ligar'); };
+  const bloquear = () => { chave = ''; sessao = ''; noticias = []; atual = novaFoto = null; clearTimeout(relogio); $('#lista').textContent = ''; $('#f-not').reset(); $('#passe').value = ''; avisa(''); $('#f-troca').reset(); $('#f-troca').hidden = true; mostra(ler() ? 'entrar' : 'ligar'); };
   const adia = () => { if (!chave) return; clearTimeout(relogio); relogio = setTimeout(bloquear, 60 * 60e3); };
   ['pointerdown', 'keydown'].forEach(x => addEventListener(x, adia));
   $('#sair').onclick = bloquear;
 
+  // o GitHub diz o que a conta pode fazer, não o que a chave pode: a única prova é tentar gravar um texto solto, que não muda o site
+  const provaChave = async () => { const r = await gh(''); if (!r || !r.permissions) throw new Error('O repositório não foi encontrado com esta chave.'); try { await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: 'prova', encoding: 'utf-8' }) }); } catch (e) { if (e.estado === 403 || e.estado === 404) throw new Error('Esta chave só permite ler. No GitHub, mude "Contents" para "Read and write".'); throw e; } };
+  const guardaChave = async passe => { const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await derivar(passe, sal), texto(chave)); localStorage.setItem(GUARDA, JSON.stringify({ sal: b64(sal), iv: b64(iv), c: b64(new Uint8Array(c)) })); };
+  $('#t-nao').onclick = () => { $('#f-troca').reset(); $('#f-troca').hidden = true; avisa(''); };
+  $('#f-troca').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-troca button'), async () => {
+    const nova = $('#t-chave').value.replace(/[^\w]/g, ''), passe = $('#t-passe').value, antes = chave, g = ler(); if (!/^github_pat_\w{60,}$/.test(nova)) throw new Error('A chave não está completa. Começa por github_pat_. Copie-a outra vez no GitHub.');
+    avisa('A verificar…'); try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d64(g.iv) }, await derivar(passe, d64(g.sal)), d64(g.c)); } catch { throw new Error('Palavra-passe do painel errada.'); }
+    chave = nova; try { await provaChave(); await guardaChave(passe); } catch (e) { chave = antes; throw e; }
+    $('#f-troca').reset(); $('#f-troca').hidden = true; avisa('Chave trocada. Já pode guardar.');
+  }); };
   $('#f-ligar').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-ligar button'), async () => {
     if ($('#nova').value !== $('#nova2').value) throw new Error('As duas palavras-passe não são iguais.');
     chave = $('#chave').value.replace(/[^\w]/g, ''); if (!/^github_pat_\w{60,}$/.test(chave)) { chave = ''; throw new Error('A chave não está completa. Começa por github_pat_. Copie-a outra vez no GitHub, com o botão de copiar.'); }
     avisa('A verificar a chave…');
     try {
-      const r = await gh(''); if (!r.permissions || !r.permissions.push) throw new Error('Esta chave só permite ler. Mude "Contents" para "Read and write".');
-      const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-      const c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await derivar($('#nova').value, sal), texto(chave));
-      localStorage.setItem(GUARDA, JSON.stringify({ sal: b64(sal), iv: b64(iv), c: b64(new Uint8Array(c)) }));
+      await provaChave(); await guardaChave($('#nova').value);
     } catch (e) { chave = ''; throw e; }
     $('#f-ligar').reset(); adia(); await listar();
   }); };
@@ -189,7 +196,8 @@
     if (r.status === 401) { sessao = ''; abrirCom(); throw new Error('A sessão terminou. Entre de novo.'); }
     throw new Error(e.code === '42501' ? 'Este utilizador não tem permissão para moderar.' : e.message || 'Os comentários não responderam. Tente de novo.');
   };
-  const abrirCom = () => { $('#f-com').hidden = !!sessao; $('#com-painel').hidden = !sessao; mostra('com'); };
+  let depois = 'com';
+  const abrirCom = () => { $('#com-tit').textContent = depois === 'ped' && !sessao ? 'Entrar para ver os pedidos' : 'Comentários'; $('#f-com').hidden = !!sessao; $('#com-painel').hidden = !sessao; mostra('com'); };
   const verCom = async novo => {
     if (novo) { saltoCom = 0; $('#com-lista').textContent = ''; }
     const l = await sb('/rest/v1/rpc/mod_listar', { p_filtro: filtro, p_salto: saltoCom }); saltoCom += 30;
@@ -213,13 +221,13 @@
       el('div', { className: 'acoes' }, c.oficial ? '' : faz('Responder', async () => { resp.hidden = !resp.hidden; if (!resp.hidden) resp.querySelector('textarea').focus(); }), c.estado === 'oculto' ? faz('Voltar a mostrar', estado('aprovado', 'O comentário voltou ao site.')) : faz('Esconder', estado('oculto', 'O comentário já não aparece no site.')), c.denuncias && c.estado === 'visivel' ? faz('Manter e fechar denúncias', estado('aprovado', 'Comentário mantido.')) : '', ap), resp);
     return li;
   };
-  $('#ir-com').onclick = () => { avisa(''); abrirCom(); if (sessao) ocupa([$('#ir-com')], () => verCom(true)); };
+  $('#ir-com').onclick = () => { depois = 'com'; avisa(''); abrirCom(); if (sessao) ocupa([$('#ir-com')], () => verCom(true)); };
   $('#com-voltar').onclick = () => { avisa(''); mostra('lista'); };
   $('#com-mais').onclick = () => ocupa([$('#com-mais')], () => verCom());
   $$('[data-cf]').forEach(b => b.onclick = () => { filtro = b.dataset.cf; $('#sub').hidden = true; $('#ir-sub').setAttribute('aria-pressed', 'false'); $$('[data-cf]').forEach(x => x.setAttribute('aria-pressed', x === b)); ocupa($$('[data-cf]'), () => verCom(true)); });
   $('#ir-sub').onclick = () => { $$('[data-cf]').forEach(x => x.setAttribute('aria-pressed', 'false')); $('#ir-sub').setAttribute('aria-pressed', 'true'); ocupa([$('#ir-sub')], verSub); };
   $('#f-com').onsubmit = ev => { ev.preventDefault(); ocupa($$('#f-com button'), async () => {
-    avisa(''); const r = await sb('/auth/v1/token?grant_type=password', { email: $('#com-mail').value.trim(), password: $('#com-passe').value }); $('#com-passe').value = ''; sessao = r.access_token; abrirCom();
+    avisa(''); const r = await sb('/auth/v1/token?grant_type=password', { email: $('#com-mail').value.trim(), password: $('#com-passe').value }); $('#com-passe').value = ''; sessao = r.access_token; if (depois === 'ped') { depois = 'com'; return abrirPed(); } abrirCom();
     try { await verCom(true); } catch (e) { sessao = ''; abrirCom(); throw e; }
   }); };
   // publicidade: campanhas e Google ficam em anuncios.json; pedidos e números ficam na base de dados
@@ -230,11 +238,11 @@
     const sha = await gravar(msg, [{ path: 'anuncios.json', dados: texto(JSON.stringify(pub, null, 1) + '\n') }, ...mais]); await lerPub(); avisa('Guardado. O site está a atualizar…'); esperar(sha, fim);
   };
   const SITIOS = { inicio: 'página inicial', artigo: 'meio das matérias', fim: 'fim das matérias' }, dia = d => d.split('-').reverse().join('/');
-  const parte = a => { ['campanhas', 'pedidos', 'google'].forEach(x => $('#a-' + x).hidden = x !== a); $('#f-an').hidden = true; $$('[data-a]').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a)); };
+  const parte = a => { ['campanhas', 'google'].forEach(x => $('#a-' + x).hidden = x !== a); $('#f-an').hidden = true; $$('[data-a]').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a)); };
   const verCamp = async () => {
     parte('campanhas'); const h = luanda(agora()).slice(0, 10); let num = null;
     $('#an-num').textContent = '';
-    if (sessao) try { num = await sb('/rest/v1/rpc/mod_anuncio_numeros', {}); } catch {} if (!num && pub.campanhas.length) $('#an-num').textContent = 'Para ver quantas pessoas viram e abriram cada anúncio, entre primeiro em Comentários.';
+    if (sessao) try { num = await sb('/rest/v1/rpc/mod_anuncio_numeros', {}); } catch {} if (!num && pub.campanhas.length) $('#an-num').textContent = 'Para ver quantas pessoas viram e abriram cada anúncio, entre primeiro em Pedidos.';
     $('#an-vazio').hidden = pub.campanhas.length > 0;
     $('#an-lista').replaceChildren(...pub.campanhas.slice().reverse().map(c => {
       const li = el('li', { className: 'ag' }), faz = (t, fn, k) => { const b = el('button', { type: 'button', textContent: t, className: k || '' }); b.onclick = () => ocupa([...li.querySelectorAll('button')], fn); return b; };
@@ -268,15 +276,25 @@
     pub.campanhas = camp ? pub.campanhas.map(x => x.id === id ? c : x) : [...pub.campanhas, c];
     try { await gravarPub('Publicidade: ' + id, 'A campanha já está guardada no site.', mais); } catch (e) { await lerPub().catch(() => {}); throw e; } await verCamp();
   }); };
-  const verPed = async () => {
-    parte('pedidos'); $('#ped-lista').textContent = ''; $('#ped-vazio').hidden = true; $('#ped-entrar').hidden = !!sessao; if (!sessao) return;
-    const l = await sb('/rest/v1/rpc/mod_pedidos', {}); $('#ped-vazio').hidden = l.length > 0;
+  // pedidos: dados pessoais, só na base de dados
+  let peds = [], pEst = 'novo'; const PE = { novo: 'Novos', analise: 'Em análise', contactado: 'Contactados', fechado: 'Fechados' };
+  const abrirPed = async () => { if (!sessao) { depois = 'ped'; avisa(''); return abrirCom(); } mostra('ped'); await verPed(); fetch(cfg.url + '/functions/v1/avisar-pedido', { method: 'POST', headers: { apikey: cfg.chave, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {}); };
+  const verPed = async () => { peds = await sb('/rest/v1/rpc/mod_pedidos', {}); pintaPed(); };
+  const pintaPed = () => {
+    $$('[data-p]').forEach(b => { b.textContent = `${PE[b.dataset.p]} (${peds.filter(p => p.estado === b.dataset.p).length})`; b.setAttribute('aria-pressed', b.dataset.p === pEst); });
+    const l = peds.filter(p => p.estado === pEst); $('#ped-vazio').hidden = l.length > 0;
     $('#ped-lista').replaceChildren(...l.map(p => {
-      const li = el('li', { className: 'com' }), faz = (t, acao, k) => { const b = el('button', { type: 'button', textContent: t, className: k || '' }); b.onclick = () => ocupa([b], async () => { await sb('/rest/v1/rpc/mod_pedido', { p_id: p.id, p_acao: acao }); avisa(acao === 'apagar' ? 'Pedido apagado.' : 'Guardado.'); await verPed(); }); return b; };
+      const li = el('li', { className: 'com' }), faz = (t, acao, k) => { const b = el('button', { type: 'button', textContent: t, className: k || '' }); b.onclick = () => ocupa([...li.querySelectorAll('button')], async () => { await sb('/rest/v1/rpc/mod_pedido', { p_id: p.id, p_acao: acao }); avisa(acao === 'apagar' ? 'Pedido apagado.' : 'Pedido passou para ' + PE[acao] + '.'); await verPed(); }); return b; };
       const ap = el('button', { type: 'button', textContent: 'Apagar', className: 'per' }); ap.onclick = () => ap.replaceWith(faz('Confirmar: apagar de vez', 'apagar', 'per'));
-      li.append(el('p', {}, el('b', { textContent: p.empresa }), el('span', { textContent: `${p.nome}, ${new Date(p.criado).toLocaleString('pt')}${p.estado === 'novo' ? '' : ', tratado'}` })), el('p', { className: 'txt', textContent: p.mensagem }), el('p', {}, el('a', { href: 'mailto:' + p.email, textContent: p.email }), p.telefone ? ', ' + p.telefone : ''), el('div', { className: 'acoes' }, p.estado === 'novo' ? faz('Marcar como tratado', 'tratado') : faz('Voltar a novo', 'novo'), ap)); return li;
+      const tel = (p.telefone || '').replace(/[^\d+]/g, ''), wa = tel.replace(/^\+|^00/, ''), lig = (t, href) => el('a', { href, textContent: t, target: '_blank', rel: 'noopener noreferrer' });
+      li.append(el('p', {}, el('b', { textContent: p.empresa }), el('span', { textContent: `Pedido n.º ${p.id}, ${new Date(p.criado).toLocaleString('pt', LUA)}` })), el('p', { textContent: p.nome }), el('p', { className: 'txt', textContent: p.mensagem }),
+        el('p', {}, lig(p.email, 'mailto:' + p.email + '?subject=' + encodeURIComponent('Revista Selo: o seu pedido de publicidade n.º ' + p.id)), ...(tel ? [', ', lig(p.telefone, 'tel:' + tel)] : []), ...(wa.length > 10 ? [', ', lig('abrir no WhatsApp', 'https://wa.me/' + wa)] : [])),
+        el('p', { className: p.aviso_casa && p.aviso_cliente ? '' : 'ras' }, el('span', { textContent: p.aviso_casa && p.aviso_cliente ? 'E-mails enviados ao cliente e à redação' : p.aviso_casa ? 'Falta o e-mail ao cliente' : 'E-mails ainda por enviar' })),
+        el('div', { className: 'acoes' }, ...Object.keys(PE).filter(k => k !== p.estado).map(k => faz({ novo: 'Voltar a novo', analise: 'Em análise', contactado: 'Já contactei', fechado: 'Fechar' }[k], k)), (() => { const b = el('button', { type: 'button', textContent: 'Criar campanha' }); b.onclick = () => ocupa([b], async () => { await lerPub(); avisa(''); mostra('an'); abrirCamp(null); $('#an-nome').value = p.empresa.slice(0, 60); }); return b; })(), ap)); return li;
     }));
   };
+  $('#ir-ped').onclick = () => ocupa([$('#ir-ped')], async () => { avisa(''); await abrirPed(); }); $('#ped-ver').onclick = () => ocupa([$('#ped-ver')], async () => { await verPed(); avisa('Lista atualizada.'); });
+  $$('[data-p]').forEach(b => b.onclick = () => { pEst = b.dataset.p; pintaPed(); });
   const verGoogle = () => { parte('google'); const g = pub.google, b = g.blocos || {}; $('#g-ed').value = g.editor || ''; ['inicio', 'artigo', 'fim'].forEach(k => $('#g-' + k).value = b[k] || ''); $('#g-ativo').checked = !!g.ativo; };
   $('#a-google').onsubmit = ev => { ev.preventDefault(); ocupa($$('#a-google button'), async () => {
     const v = k => $('#g-' + k).value.trim(), blocos = { inicio: v('inicio'), artigo: v('artigo'), fim: v('fim') }, ativo = $('#g-ativo').checked; let editor = v('ed'); if (/^pub-\d{16}$/.test(editor)) editor = 'ca-' + editor;
@@ -285,9 +303,9 @@
     avisa('A guardar…'); pub.google = { ativo, editor, blocos }; await gravarPub('Publicidade: Google', ativo ? 'Os anúncios do Google estão ligados.' : 'Guardado. O site está pronto para a revisão do Google.'); verGoogle();
   }); };
   $('#ir-an').onclick = () => ocupa([$('#ir-an')], async () => { avisa('A carregar…'); await lerPub(); avisa(''); mostra('an'); await verCamp(); });
-  $('#an-voltar').onclick = () => { avisa(''); mostra('lista'); }; $('#an-nova').onclick = () => { avisa(''); abrirCamp(null); }; $('#an-sair').onclick = () => { avisa(''); ocupa([], verCamp); }; $('#ped-ir').onclick = () => { avisa(''); abrirCom(); };
-  $$('[data-a]').forEach(b => b.onclick = () => { avisa(''); ocupa($$('[data-a]'), async () => ({ campanhas: verCamp, pedidos: verPed, google: verGoogle })[b.dataset.a]()); });
-  $('#sair').addEventListener('click', () => { pub = null; $('#ped-lista').textContent = ''; $('#an-lista').textContent = ''; sessao = ''; $('#com-lista').textContent = ''; $('#sub-lista').textContent = ''; $('#sub').hidden = true; });
+  $('#an-voltar').onclick = () => { avisa(''); mostra('lista'); }; $('#an-nova').onclick = () => { avisa(''); abrirCamp(null); }; $('#an-sair').onclick = () => { avisa(''); ocupa([], verCamp); };
+  $$('[data-a]').forEach(b => b.onclick = () => { avisa(''); ocupa($$('[data-a]'), async () => ({ campanhas: verCamp, google: verGoogle })[b.dataset.a]()); });
+  $('#sair').addEventListener('click', () => { pub = null; peds = []; $('#ped-lista').textContent = ''; $('#an-lista').textContent = ''; sessao = ''; $('#com-lista').textContent = ''; $('#sub-lista').textContent = ''; $('#sub').hidden = true; });
 
   bloquear();
 })();

@@ -9,9 +9,15 @@
 </head>
 <body>
 <header class="barra"><img src="../favicon.svg" alt="" width="34" height="34"><strong>Redação</strong><span class="esp"></span><a href="../" target="_blank" rel="noopener">Ver site</a><button id="sair" type="button" hidden>Bloquear</button></header>
-<nav id="menu" aria-label="Partes da redação" hidden><button id="ir-not" type="button">Notícias</button><button id="ir-an" type="button">Publicidade</button><button id="ir-com" type="button" hidden>Comentários</button></nav>
+<nav id="menu" aria-label="Partes da redação" hidden><button id="ir-not" type="button">Notícias</button><button id="ir-an" type="button">Publicidade</button><button id="ir-ped" type="button">Pedidos</button><button id="ir-com" type="button" hidden>Comentários</button></nav>
 <main>
 <p id="aviso" role="status" hidden></p>
+<form id="f-troca" class="caixa estreito" hidden><h2>Trocar a chave do GitHub</h2><p>A chave atual só permite ler. O que escreveu nesta página não se perde.</p>
+<ol><li><a class="criar" target="_blank" rel="noopener noreferrer">Crie uma chave nova no GitHub</a>. Em "Repository access", escolha "Only select repositories" e <b>revistaselo</b>. Em "Permissions", "Contents" tem de dizer "Read and write".</li><li>Carregue em "Generate token", copie a chave e cole-a aqui.</li></ol>
+<input type="text" name="username" value="redacao" autocomplete="username" hidden>
+<label>Chave nova<input id="t-chave" type="password" autocomplete="off" required spellcheck="false"></label>
+<label>Palavra-passe do painel<input id="t-passe" type="password" autocomplete="current-password" required><small>A mesma com que entra aqui.</small></label>
+<button class="pri">Trocar a chave</button> <button id="t-nao" type="button">Agora não</button></form>
 
 <section id="v-ligar" class="estreito" hidden>
 <h1>Ligar o painel</h1>
@@ -70,7 +76,7 @@
 <section id="v-an" hidden>
 <button id="an-voltar" class="lig" type="button">Voltar às notícias</button>
 <div class="cab"><h1>Publicidade</h1><span class="esp"></span><button id="an-nova" class="pri" type="button">Nova campanha</button></div>
-<div class="acoes" role="group" aria-label="Partes da publicidade"><button type="button" data-a="campanhas" aria-pressed="true">Campanhas</button><button type="button" data-a="pedidos" aria-pressed="false">Pedidos</button><button type="button" data-a="google" aria-pressed="false">Google</button></div>
+<div class="acoes" role="group" aria-label="Partes da publicidade"><button type="button" data-a="campanhas" aria-pressed="true">Campanhas</button><button type="button" data-a="google" aria-pressed="false">Google</button></div>
 <div id="a-campanhas"><p>Com várias campanhas no mesmo espaço, o site mostra uma a cada visita. Assim, todas aparecem.</p><p id="an-num"></p><ul id="an-lista"></ul><p id="an-vazio" hidden>Ainda não há campanhas. Os espaços mostram um convite para anunciar na Selo.</p></div>
 <form id="f-an" class="estreito" hidden>
 <h2 id="an-tit">Nova campanha</h2>
@@ -83,7 +89,6 @@
 <fieldset><legend>Onde aparece</legend><label class="cx"><input type="checkbox" name="pos" value="inicio"> Página inicial, a seguir aos destaques</label><label class="cx"><input type="checkbox" name="pos" value="artigo"> No meio das matérias</label><label class="cx"><input type="checkbox" name="pos" value="fim"> No fim das matérias e da página inicial</label></fieldset>
 <div class="dois"><label>Primeiro dia<input id="an-de" type="date" required></label><label>Último dia<input id="an-ate" type="date" required></label></div>
 <div class="acoes"><button class="pri">Guardar campanha</button><button id="an-sair" type="button">Voltar sem guardar</button></div></form>
-<div id="a-pedidos" hidden><p id="ped-entrar" hidden>Os pedidos têm dados pessoais e estão guardados à parte. Entre primeiro com o utilizador de moderação. <button id="ped-ir" type="button">Entrar</button></p><ul id="ped-lista"></ul><p id="ped-vazio" hidden>Ainda não há pedidos.</p></div>
 <form id="a-google" class="estreito" hidden>
 <h2>Anúncios do Google (AdSense)</h2>
 <ol><li>Crie a conta em <a href="https://adsense.google.com/start/" target="_blank" rel="noopener noreferrer">adsense.google.com</a>, com o site revistaselo.com. O Google pede morada e dados para pagamento, que só você deve escrever lá.</li><li>Cole aqui o código de editor, que começa por ca-pub-, e guarde. O site fica pronto para o Google o rever.</li><li>Quando o Google aprovar, crie três blocos de anúncio, cole os números e ligue.</li></ol>
@@ -96,10 +101,17 @@
 <button class="pri">Guardar</button></form>
 </section>
 
+<section id="v-ped" hidden>
+<div class="cab"><h1>Pedidos de publicidade</h1><span class="esp"></span><button id="ped-ver" type="button">Atualizar</button></div>
+<p>Chegam da página <a href="../anuncie.html" target="_blank" rel="noopener">Anunciar na Selo</a>. O cliente recebe um e-mail a dizer que o pedido está em análise, e os dados seguem para info@revistaselo.com.</p>
+<div class="acoes" role="group" aria-label="Estado dos pedidos"><button type="button" data-p="novo" aria-pressed="true">Novos</button><button type="button" data-p="analise" aria-pressed="false">Em análise</button><button type="button" data-p="contactado" aria-pressed="false">Contactados</button><button type="button" data-p="fechado" aria-pressed="false">Fechados</button></div>
+<ul id="ped-lista"></ul><p id="ped-vazio" hidden>Não há pedidos aqui.</p>
+</section>
+
 <section id="v-com" hidden>
 <button id="com-voltar" class="lig" type="button">Voltar às notícias</button>
-<h1>Comentários</h1>
-<form id="f-com" class="estreito" hidden><p>Entre com o utilizador de moderação que criou no Supabase.</p>
+<h1 id="com-tit">Comentários</h1>
+<form id="f-com" class="estreito" hidden><p>Entre com o utilizador de moderação que criou no Supabase. Serve para os comentários e para os pedidos de publicidade.</p>
 <label>E-mail<input id="com-mail" type="email" autocomplete="username" required></label>
 <label>Palavra-passe<input id="com-passe" type="password" autocomplete="current-password" required></label>
 <button class="pri">Entrar</button></form>
