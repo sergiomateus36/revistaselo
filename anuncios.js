@@ -22,7 +22,6 @@
       let r; try { r = await rpc(f.dataset, 'pedir_anuncio', { p_nome: f.nome.value, p_empresa: f.empresa.value, p_email: f.email.value, p_telefone: f.telefone.value, p_mensagem: f.mensagem.value }); } catch { throw new Error('Sem ligação à internet. Tente de novo.'); }
       if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.code === 'P0001' ? e.message : 'O pedido não foi enviado. Escreva-nos por e-mail ou WhatsApp.'); }
       const p = document.createElement('p'); p.className = 'nl-ok'; p.tabIndex = -1; p.textContent = 'Pedido recebido. Está em análise e vamos contactá-lo.'; f.replaceWith(p); p.focus();
-      fetch(f.dataset.url + '/functions/v1/avisar-pedido', { method: 'POST', keepalive: true, headers: { apikey: f.dataset.chave, 'Content-Type': 'application/json' }, body: '{}' }).then(r => r.ok && r.json()).then(r => { if (r && r.enviados) p.textContent += ' Enviámos-lhe a confirmação por e-mail. Se não a vir, procure no spam.'; }).catch(() => {});
     } catch (e) { av.textContent = e.message; } finally { b.disabled = false; }
   });
 })();
