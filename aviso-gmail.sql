@@ -1,6 +1,6 @@
 -- Revista Selo: avisa o e-mail pessoal do editor a cada pedido de publicidade, através de um Google Apps Script da conta dele.
 -- O endereço do script fica só na base de dados (privado.ajustes) e nunca neste ficheiro, porque o repositório é público.
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;
 create table if not exists privado.ajustes (nome text primary key, valor text not null);
 alter table privado.ajustes enable row level security;
 revoke all on privado.ajustes from public, anon, authenticated;
