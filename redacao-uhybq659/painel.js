@@ -289,7 +289,6 @@
       const tel = (p.telefone || '').replace(/[^\d+]/g, ''), wa = tel.replace(/^\+|^00/, ''), lig = (t, href) => el('a', { href, textContent: t, target: '_blank', rel: 'noopener noreferrer' });
       li.append(el('p', {}, el('b', { textContent: p.empresa }), el('span', { textContent: `Pedido n.º ${p.id}, ${new Date(p.criado).toLocaleString('pt', LUA)}` })), el('p', { textContent: p.nome }), el('p', { className: 'txt', textContent: p.mensagem }),
         el('p', {}, lig(p.email, 'mailto:' + p.email + '?subject=' + encodeURIComponent('Revista Selo: o seu pedido de publicidade n.º ' + p.id)), ...(tel ? [', ', lig(p.telefone, 'tel:' + tel)] : []), ...(wa.length > 10 ? [', ', lig('abrir no WhatsApp', 'https://wa.me/' + wa)] : [])),
-        el('p', { className: p.aviso_casa && p.aviso_cliente ? '' : 'ras' }, el('span', { textContent: p.aviso_casa && p.aviso_cliente ? 'E-mails enviados ao cliente e à redação' : p.aviso_casa ? 'Falta o e-mail ao cliente' : 'E-mails ainda por enviar' })),
         el('div', { className: 'acoes' }, ...Object.keys(PE).filter(k => k !== p.estado).map(k => faz({ novo: 'Voltar a novo', analise: 'Em análise', contactado: 'Já contactei', fechado: 'Fechar' }[k], k)), (() => { const b = el('button', { type: 'button', textContent: 'Criar campanha' }); b.onclick = () => ocupa([b], async () => { await lerPub(); avisa(''); mostra('an'); abrirCamp(null); $('#an-nome').value = p.empresa.slice(0, 60); }); return b; })(), ap)); return li;
     }));
   };
